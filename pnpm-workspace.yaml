@@ -1,6 +1,6 @@
 packages:
-  - "packages/*"
-  - "examples/*"
+  - 'packages/*'
+  - 'examples/*'
   # The tool's own documentation site is built by PerfDocs itself (dogfooding).
   # It is added as a workspace member once the engine is feature-complete.
   # - "docs-site"

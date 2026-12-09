@@ -12,6 +12,7 @@
   "dependencies": {
     "@perfdocs/cli": "workspace:*",
     "@perfdocs/core": "workspace:*",
+    "@perfdocs/plugin-mdx": "workspace:*",
     "@perfdocs/theme-default": "workspace:*"
   }
 }

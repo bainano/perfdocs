@@ -1,0 +1,13 @@
+[package]
+name = "git-credential-github-broker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Git credential helper that serves GitHub tokens from the broker vault. Enables one-login auth for every tool that shells out to git."
+
+[[bin]]
+name = "git-credential-github-broker"
+path = "src/main.rs"
+
+[dependencies]
+ghcore = { path = "../ghcore", default-features = false, features = ["keyring-vault"] }

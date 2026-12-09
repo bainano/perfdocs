@@ -48,7 +48,11 @@ export interface BuildResult {
  */
 export async function build(opts: BuildOptions): Promise<BuildResult> {
   const config = opts.inline
-    ? (await import('./config.ts')).mergeConfig(opts.root, path.resolve(opts.root, 'perfdocs.config.ts'), opts.inline)
+    ? (await import('./config.ts')).mergeConfig(
+        opts.root,
+        path.resolve(opts.root, 'perfdocs.config.ts'),
+        opts.inline,
+      )
     : await resolveConfig(opts.root, opts.config);
 
   const hooks = new HookRegistry();
@@ -69,7 +73,10 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
   const nav: NavItem[] = routes
     .map((r, i) => ({ route: r.route, srcPath: files[i]! }))
     .sort((a, b) => orderRank(a.route) - orderRank(b.route) || a.route.localeCompare(b.route))
-    .map((x) => ({ text: x.route === '/' ? 'Introduction' : titleFromRoute(x.route), link: withBase(config.site.base, x.route) }));
+    .map((x) => ({
+      text: x.route === '/' ? 'Introduction' : titleFromRoute(x.route),
+      link: withBase(config.site.base, x.route),
+    }));
 
   const outAbs = path.resolve(opts.root, config.build.outDir);
   const pages: PageMeta[] = [];
@@ -79,7 +86,7 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
     const raw = await readFile(abs, 'utf8');
     const { data: frontmatter, body } = splitFrontmatter(raw);
 
-    let page: PageMeta = {
+    const page: PageMeta = {
       srcPath: path.relative(opts.root, abs).replace(/\\/g, '/'),
       route,
       title:
@@ -94,7 +101,14 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
     currentRaw = ((await hooks.run('markdown:transform', { page, raw: currentRaw }, currentRaw)) ??
       currentRaw) as string;
 
-    page.html = await renderMarkdown(currentRaw, config.markdown);
+    // Renderer is pluggable: if a plugin produced HTML via `markdown:render`, use it;
+    // otherwise fall back to the built-in marked pipeline.
+    const rendered = (await hooks.run(
+      'markdown:render',
+      { page, raw: currentRaw, config },
+      '',
+    )) as string;
+    page.html = rendered || (await renderMarkdown(currentRaw, config.markdown));
     page.title = extractTitle(page.html, page.title);
 
     page.html = ((await hooks.run('html:transform', { page, html: page.html }, page.html)) ??
@@ -185,8 +199,18 @@ function withBase(base: string, route: string): string {
   return `${base}${route.replace(/^\//, '')}`;
 }
 
-async function writePage(outAbs: string, route: string, html: string, pretty: boolean): Promise<void> {
-  const rel = route === '/' ? 'index.html' : pretty ? `${route.slice(1)}/index.html` : `${route.slice(1)}.html`;
+async function writePage(
+  outAbs: string,
+  route: string,
+  html: string,
+  pretty: boolean,
+): Promise<void> {
+  const rel =
+    route === '/'
+      ? 'index.html'
+      : pretty
+        ? `${route.slice(1)}/index.html`
+        : `${route.slice(1)}.html`;
   const target = path.join(outAbs, rel);
   await mkdir(path.dirname(target), { recursive: true });
   await writeFile(target, html, 'utf8');

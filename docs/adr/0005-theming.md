@@ -5,7 +5,7 @@
 
 ## Context
 
-Differentiating from "one house style" tools requires *real* visual freedom: colors, spacing,
+Differentiating from "one house style" tools requires _real_ visual freedom: colors, spacing,
 typography, layout, dark mode — without the user rewriting the theme's CSS or the engine.
 
 ## Decision
@@ -29,5 +29,5 @@ package and gets no special treatment, guaranteeing themes stay swappable.
 - (+) Re-skin in 3 lines; go deeper with CSS; go all the way with a custom theme package.
 - (+) Light/dark both retintable independently; a11y contrast is the theme author's responsibility,
   surfaced in CONTRIBUTING.
-- (–) Token surface must be *documented* as public API; a renamable variable is a breaking change →
+- (–) Token surface must be _documented_ as public API; a renamable variable is a breaking change →
   track tokens in the config reference and bump semver on token renames.

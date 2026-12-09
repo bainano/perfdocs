@@ -39,7 +39,11 @@ export async function resolveConfig(root: string, explicitPath?: string): Promis
   return mergeConfig(root, configPath, userConfig);
 }
 
-export function mergeConfig(root: string, configPath: string, user: PerfDocsConfig): ResolvedConfig {
+export function mergeConfig(
+  root: string,
+  configPath: string,
+  user: PerfDocsConfig,
+): ResolvedConfig {
   const d = DEFAULT_CONFIG;
   return {
     site: {

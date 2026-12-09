@@ -25,7 +25,9 @@ theme: {
 Add stylesheets with `theme.css`. They are inlined **after** the theme, so they always win:
 
 ```ts
-theme: { css: ['./theme/custom.css'] }
+theme: {
+  css: ['./theme/custom.css'];
+}
 ```
 
 This is the recommended way to do "extra beautification" without touching core.
@@ -34,11 +36,11 @@ This is the recommended way to do "extra beautification" without touching core.
 
 Pick a skeleton, or register a whole new theme (Stage 3).
 
-| layout | use |
-| ------- | --------------------------------------------- |
-| `docs` | sidebar + content + on-this-page (this page) |
-| `wide` | content only, full width |
-| `single` | centered article, no rails |
+| layout   | use                                          |
+| -------- | -------------------------------------------- |
+| `docs`   | sidebar + content + on-this-page (this page) |
+| `wide`   | content only, full width                     |
+| `single` | centered article, no rails                   |
 
 ## Light & dark
 

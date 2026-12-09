@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin, type PageMeta } from '@perfdocs/core';
+import { mdx } from '@perfdocs/plugin-mdx';
 
 /**
  * Example PerfDocs config.
@@ -81,5 +82,6 @@ export default defineConfig({
   markdown: { gfm: true, headingAnchors: true },
   build: { srcDir: 'docs', outDir: 'dist', prettyUrls: true },
   // (3) runtime extension:
-  plugins: [emojiShortcut(), seoHead()],
+  //   mdx() replaces the built-in renderer with the unified/remark/rehype AST pipeline.
+  plugins: [mdx(), emojiShortcut(), seoHead()],
 });

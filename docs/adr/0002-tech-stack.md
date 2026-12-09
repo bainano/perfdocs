@@ -18,7 +18,7 @@ keeping a serious, typed, plugin-friendly architecture underneath.
   published bin is added later for npm installs; the command surface is the contract.
 - **Content: Markdown first (`marked`), unified/remark + MDX in Stage 2.** We start with a robust
   parser behind a narrow, stable function boundary, then swap internals to the
-  `unified → mdast → rehype → hast` AST pipeline so plugins can transform the *tree*. The public
+  `unified → mdast → rehype → hast` AST pipeline so plugins can transform the _tree_. The public
   signature never changes, so this migration is invisible to users.
 - **Theme/UI: framework-agnostic HTML + CSS custom properties.** The engine emits static HTML and
   inlines a token-driven stylesheet. No heavy SPA runtime in the output — keeps generated sites

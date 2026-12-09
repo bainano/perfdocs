@@ -15,17 +15,17 @@ PerfDocs is a **static documentation generator**. Its security surface is small,
 
 Please do **not** open a public issue for security problems.
 
-- Email: `security@perfdocs.example` *(replace before the first public GitHub release)*
+- Email: `security@perfdocs.example` _(replace before the first public GitHub release)_
 - Or use GitHub **Private Security Advisories** once the repo is public.
 
 We aim to acknowledge within 5 business days and will coordinate disclosure timing with you.
 
 ## Supported versions
 
-| Version | Supported |
-| ------- | --------- |
-| 0.x (pre-alpha) | ✅ best-effort |
-| ≥ 1.0 | ✅ security updates |
+| Version         | Supported           |
+| --------------- | ------------------- |
+| 0.x (pre-alpha) | ✅ best-effort      |
+| ≥ 1.0           | ✅ security updates |
 
 ## Hardening guidance for users
 

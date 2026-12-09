@@ -18,6 +18,6 @@ than rewrite.
 
 ## Consequences
 
-- (+) Decisions are reviewable and durable; contributes can disagree with *evidence*, not vibes.
+- (+) Decisions are reviewable and durable; contributes can disagree with _evidence_, not vibes.
 - (+) Doubles as part of the public knowledge base the brief asks for.
 - (–) A small documentation tax per meaningful change; kept cheap by the template.

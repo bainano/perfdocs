@@ -37,7 +37,9 @@ async function main() {
         await runBuild(false);
         console.log('  ↻ rebuilt');
       });
-      console.log(`\n  perfdocs dev  →  http://localhost:${port}\n  watching ${root} … (Ctrl+C to stop)\n`);
+      console.log(
+        `\n  perfdocs dev  →  http://localhost:${port}\n  watching ${root} … (Ctrl+C to stop)\n`,
+      );
       break;
     }
     case 'preview': {
@@ -82,7 +84,7 @@ async function getOutDir(): Promise<string> {
 function startServer(dir: string, port: number, spaFallback: boolean) {
   const server = createServer((req, res) => {
     const url = decodeURIComponent((req.url ?? '/').split('?')[0]!);
-    let target = path.join(dir, path.normalize(url));
+    const target = path.join(dir, path.normalize(url));
 
     const tryFiles = [target, `${target}.html`, path.join(target, 'index.html')];
     const hit = tryFiles.find((f) => existsSync(f) && isFile(f));
@@ -95,7 +97,10 @@ function startServer(dir: string, port: number, spaFallback: boolean) {
     if (spaFallback) {
       const idx = path.join(dir, 'index.html');
       if (existsSync(idx)) {
-        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+        res.writeHead(200, {
+          'content-type': 'text/html; charset=utf-8',
+          'cache-control': 'no-cache',
+        });
         createReadStream(idx).pipe(res);
         return;
       }

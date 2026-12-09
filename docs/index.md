@@ -1,6 +1,6 @@
 # PerfDocs Knowledge Base
 
-Central documentation hub for the **project itself** (not the docs *sites* PerfDocs generates —
+Central documentation hub for the **project itself** (not the docs _sites_ PerfDocs generates —
 those live in `examples/` and, from Stage 6, `docs-site/`).
 
 > In the final form this knowledge base is rendered by PerfDocs itself (dogfooding). Until the

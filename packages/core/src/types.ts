@@ -160,6 +160,19 @@ export interface HookMap {
     result: string | void;
     mode: 'waterfall';
   };
+  /**
+   * Replace the default Markdown→HTML renderer.
+   *
+   * Semantics: waterfall with seed `''`. If a plugin returns a non-empty string, the
+   * engine uses it verbatim and skips `renderMarkdown()`. This is how
+   * `@perfdocs/plugin-mdx` slots in a unified/remark/rehype AST pipeline WITHOUT the
+   * core carrying any heavy deps — the renderer is an ordinary plugin.
+   */
+  'markdown:render': {
+    payload: { page: PageMeta; raw: string; config: ResolvedConfig };
+    result: string | void;
+    mode: 'waterfall';
+  };
   /** Inject extra markup into <head>. */
   'html:head': {
     payload: { page: PageMeta };
@@ -269,7 +282,8 @@ export interface ThemeModule {
   render(ctx: RenderContext): string;
 }
 
-export const DEFAULT_CONFIG: Omit<ResolvedConfig, 'configPath'> = {  site: { title: 'PerfDocs', base: '/', navFrom: 'auto' },
+export const DEFAULT_CONFIG: Omit<ResolvedConfig, 'configPath'> = {
+  site: { title: 'PerfDocs', base: '/', navFrom: 'auto' },
   theme: { layout: 'docs' },
   markdown: { gfm: true, headingAnchors: true },
   build: {

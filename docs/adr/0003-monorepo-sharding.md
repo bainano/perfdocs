@@ -32,6 +32,7 @@ docs/adr/            the decision knowledge base
 ```
 
 Key rules:
+
 - **Themes are ordinary package consumers** of the `ThemeModule` contract. `theme-default` proves
   a theme needs no privileged access. If it ever does, that's an engine bug.
 - **No phantom deps.** `auto-install-peers=false`, `.npmrc` strict; each package declares exactly

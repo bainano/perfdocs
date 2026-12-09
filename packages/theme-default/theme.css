@@ -45,9 +45,10 @@
   --pd-danger: #f03e3e;
 
   /* ---- typography ---- */
-  --pd-font-sans: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica,
-    Arial, sans-serif;
-  --pd-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --pd-font-sans:
+    -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', Roboto, Helvetica, Arial,
+    sans-serif;
+  --pd-font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
   --pd-radius: 10px;
   --pd-radius-sm: 6px;
 

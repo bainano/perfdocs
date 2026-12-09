@@ -15,7 +15,7 @@ Point PerfDocs at a folder of Markdown and get a fast, self-contained, good-look
 site. Unlike tools that force one house style, everything about the output — colors, layout,
 typography, structure — is **configuration, not code**, and anything that can't be expressed
 as configuration is reachable through a **plugin hook** without forking the source. That is the
-whole thesis: *richer and richer features, with the core staying small and untouched.*
+whole thesis: _richer and richer features, with the core staying small and untouched._
 
 ## Quickstart
 
@@ -30,7 +30,7 @@ there is no build step to get started).
 
 ## Try it in 30 seconds
 
-```md
+````md
 # My Product
 
 Docs are just Markdown. Set a color in `perfdocs.config.ts`:
@@ -38,6 +38,8 @@ Docs are just Markdown. Set a color in `perfdocs.config.ts`:
 ```ts
 export default defineConfig({ theme: { tokens: { '--pd-brand': '#ff5c8a' } } });
 ```
+````
+
 ```
 
 ...and it becomes a routed, themed, navigable page. [Full example →](examples/basic)
@@ -55,8 +57,10 @@ export default defineConfig({ theme: { tokens: { '--pd-brand': '#ff5c8a' } } });
 ## Architecture (high level)
 
 ```
-Markdown  ─▶  config  ─▶  plugin hooks  ─▶  theme.render()  ─▶  static HTML
-              (data)      (behavior)        (appearance)
+
+Markdown ─▶ config ─▶ plugin hooks ─▶ theme.render() ─▶ static HTML
+(data) (behavior) (appearance)
+
 ```
 
 Three orthogonal axes, all user-controllable:
@@ -72,18 +76,20 @@ See [ADR-0004](docs/adr/0004-config-and-plugin-api.md) for why these three and n
 ## Repository layout (the sharding)
 
 ```
+
 packages/
-  core/            # engine: config model, markdown pipeline, hooks, build
-  theme-default/   # swappable token-driven default theme
-  cli/             # dev / build / preview commands
-  types/           # (Stage 2) shared public types, split from core
-  plugin-*/        # (Stage 3+) first-party plugins
+core/ # engine: config model, markdown pipeline, hooks, build
+theme-default/ # swappable token-driven default theme
+cli/ # dev / build / preview commands
+types/ # (Stage 2) shared public types, split from core
+plugin-*/ # (Stage 3+) first-party plugins
 examples/
-  basic/           # runnable example that proves the extension story
+basic/ # runnable example that proves the extension story
 docs/
-  adr/             # Architecture Decision Records (the "why")
-  architecture.md  # the map of the system
-scripts/           # repo tooling
+adr/ # Architecture Decision Records (the "why")
+architecture.md # the map of the system
+scripts/ # repo tooling
+
 ```
 
 The **shard map and rationale** are in [ADR-0003](docs/adr/0003-monorepo-sharding.md). Each
@@ -109,3 +115,4 @@ package is independently versioned and publishable.
 
 [MIT](LICENSE). PerfDocs is free to use, modify and redistribute; attribution is the only
 condition. PRs welcome — read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+```

@@ -56,7 +56,10 @@ export function buildToc(html: string): TocItem[] {
   while ((m = re.exec(html))) {
     const level = Number(m[1]);
     const id = m[2] ?? '';
-    const text = (m[3] ?? '').replace(/<[^>]+>/g, '').replace(/^#/, '').trim();
+    const text = (m[3] ?? '')
+      .replace(/<[^>]+>/g, '')
+      .replace(/^#/, '')
+      .trim();
     if (id && text) items.push({ level, text, id });
   }
   return items;

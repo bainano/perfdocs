@@ -1,0 +1,38 @@
+{
+  "name": "@perfdocs/plugin-mdx",
+  "version": "0.0.0",
+  "type": "module",
+  "description": "PerfDocs content-pipeline plugin: a unified/remark/rehype Markdown pipeline with GFM, directives/containers (::: tip), heading anchors and slugs. Registers the `markdown:render` hook so it fully replaces the built-in renderer as an ordinary plugin.",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@perfdocs/core": "workspace:*",
+    "mdast-util-to-string": "^4",
+    "rehype-slug": "^6",
+    "rehype-stringify": "^10",
+    "remark-directive": "^3",
+    "remark-gfm": "^4",
+    "remark-parse": "^11",
+    "remark-rehype": "^11",
+    "unified": "^11",
+    "unist-util-visit": "^5"
+  },
+  "devDependencies": {
+    "@types/hast": "^3",
+    "@types/mdast": "^4"
+  }
+}

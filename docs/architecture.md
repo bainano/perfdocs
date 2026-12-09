@@ -1,6 +1,6 @@
 # PerfDocs Architecture
 
-The map of the system. For *why*, see the [ADRs](adr/).
+The map of the system. For _why_, see the [ADRs](adr/).
 
 ## Core mental model
 
@@ -34,11 +34,11 @@ load+resolve config
 
 ## Packages (shards)
 
-| Package | Responsibility | Depends on |
-| ------- | -------------- | ---------- |
-| `@perfdocs/core` | config model + defaults, markdown→HTML, `HookRegistry`, `build()` orchestrator, `ThemeModule`/`RenderContext` contracts | `marked` |
-| `@perfdocs/theme-default` | a `ThemeModule`: token-driven `theme.css` + document `render(ctx)` | `core` (types/contract only) |
-| `@perfdocs/cli` | `dev` / `build` / `preview`, static file server, fs-watch live reload | `core`, `theme-default` |
+| Package                   | Responsibility                                                                                                          | Depends on                   |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `@perfdocs/core`          | config model + defaults, markdown→HTML, `HookRegistry`, `build()` orchestrator, `ThemeModule`/`RenderContext` contracts | `marked`                     |
+| `@perfdocs/theme-default` | a `ThemeModule`: token-driven `theme.css` + document `render(ctx)`                                                      | `core` (types/contract only) |
+| `@perfdocs/cli`           | `dev` / `build` / `preview`, static file server, fs-watch live reload                                                   | `core`, `theme-default`      |
 
 Later shards: `types` (public API), `create`, `plugin-*`. See [ADR-0003](adr/0003-monorepo-sharding.md).
 
@@ -55,7 +55,7 @@ Later shards: `types` (public API), `create`, `plugin-*`. See [ADR-0003](adr/000
 1. **The engine never knows a specific theme.** It calls `theme.css()` / `theme.render()`. Swapping
    themes is a config change.
 2. **No functionality requires editing core.** If a feature can't be built as a plugin, that is a
-   hook-coverage bug to fix by *adding a hook*, not by special-casing.
+   hook-coverage bug to fix by _adding a hook_, not by special-casing.
 3. **Config is serializable; plugins are isolated.** `core` imports neither `cli` nor any plugin.
 4. **Output is static and self-contained** by default (single inlined `<style>`), for portability
    and speed.

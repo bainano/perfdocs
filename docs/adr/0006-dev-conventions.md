@@ -22,7 +22,7 @@ Adopt these conventions (operationalized in `CONTRIBUTING.md` + committed tool c
 6. **Dependency discipline** — no phantom deps, ADR required for `core` runtime deps.
 7. **Docs-as-code + ADRs** — decisions and user docs are first-class deliverables, reviewed with code.
 8. **a11y / i18n / performance as acceptance criteria**, not afterthoughts.
-9. **Fixture-driven testing** — assert generator *output*, not just functions.
+9. **Fixture-driven testing** — assert generator _output_, not just functions.
 10. **Open-source trust artifacts** — LICENSE (MIT), SECURITY.md, CODE_OF_CONDUCT.md, and (Stage 6)
     CODEOWNERS + PR/issue templates + GitHub Actions.
 

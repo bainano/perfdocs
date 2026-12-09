@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/ghcore",
+    "crates/git-credential-github-broker",
+]
+
+# The Tauri desktop app is intentionally kept out of the default workspace
+# members until a Node frontend + WebView2 runtime are available, so the
+# core logic (credential broker) can be built and tested independently.
+# See apps/desktop/README.md.
+exclude = ["apps/desktop/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["github-broker"]
+repository = "https://github.com/your-org/github-broker"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+keyring = "3"
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
+dirs = "5"

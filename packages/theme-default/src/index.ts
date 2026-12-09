@@ -74,10 +74,7 @@ function renderSidebar(ctx: RenderContext): string {
 function renderToc(ctx: RenderContext): string {
   if (ctx.toc.length === 0) return '<aside class="pd-toc"></aside>';
   const items = ctx.toc
-    .map(
-      (t) =>
-        `<a class="lvl-${t.level}" href="#${escapeAttr(t.id)}">${escapeHtml(t.text)}</a>`,
-    )
+    .map((t) => `<a class="lvl-${t.level}" href="#${escapeAttr(t.id)}">${escapeHtml(t.text)}</a>`)
     .join('\n      ');
   return `<aside class="pd-toc"><div class="toc-title">On this page</div>${items}</aside>`;
 }

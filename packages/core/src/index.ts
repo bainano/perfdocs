@@ -9,7 +9,13 @@ export { build } from './build.ts';
 export type { BuildOptions, BuildResult } from './build.ts';
 
 export { resolveConfig, mergeConfig, normalizeBase, defineConfig } from './config.ts';
-export { renderMarkdown, extractTitle, slugify, addHeadingAnchors, splitFrontmatter } from './markdown.ts';
+export {
+  renderMarkdown,
+  extractTitle,
+  slugify,
+  addHeadingAnchors,
+  splitFrontmatter,
+} from './markdown.ts';
 export { composeCss, buildToc } from './render.ts';
 export { HookRegistry } from './hooks.ts';
 

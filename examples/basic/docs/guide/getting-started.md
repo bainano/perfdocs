@@ -39,6 +39,20 @@ npx perfdocs preview  # serve the built output
 > Tip: navigation and the right-hand "On this page" list are generated automatically from
 > your files and headings — no manual sidebar to maintain.
 
+## Containers :zap:
+
+The `@perfdocs/plugin-mdx` pipeline turns directives into styled callouts — no core changes:
+
+::: tip You can add a title
+Any container type the theme knows (`note`, `tip`, `warning`, `danger`) renders as a callout.
+The text after the type becomes the title.
+:::
+
+::: warning Heads up
+Containers are parsed by the **remark AST pipeline**, which is why they can be added entirely
+from a plugin — the core never sees directive syntax.
+:::
+
 ## Next
 
 Read [Theming](/guide/theming) to change colors, layout and add your own CSS.
