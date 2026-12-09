@@ -81,6 +81,15 @@ export default defineConfig({
   },
   markdown: { gfm: true, headingAnchors: true },
   build: { srcDir: 'docs', outDir: 'dist', prettyUrls: true },
+  // i18n scaffold: `en` at the root, `zh` under /zh/. UI strings come from `messages`.
+  i18n: {
+    defaultLocale: 'en',
+    rootLocale: 'en',
+    locales: ['en', 'zh'],
+    messages: {
+      zh: { docs: '文档', onThisPage: '本页目录', introduction: '简介' },
+    },
+  },
   // (3) runtime extension:
   //   mdx() replaces the built-in renderer with the unified/remark/rehype AST pipeline.
   plugins: [mdx(), emojiShortcut(), seoHead()],

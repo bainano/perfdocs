@@ -70,6 +70,7 @@ export function mergeConfig(
       extensions: user.build?.extensions ?? [...d.build.extensions],
       prettyUrls: user.build?.prettyUrls ?? d.build.prettyUrls,
     },
+    i18n: user.i18n,
     plugins: user.plugins ?? [],
     user: user.user ?? {},
     configPath,

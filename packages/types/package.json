@@ -1,0 +1,22 @@
+{
+  "name": "@perfdocs/types",
+  "version": "0.0.0",
+  "type": "module",
+  "description": "PerfDocs public type contracts: config model, plugin/hook map, theme module and render context. Dependency-free so every shard can depend on it without cycles.",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

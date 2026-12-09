@@ -15,18 +15,14 @@ import type {
   ResolvedConfig,
   ThemeModule,
   NavItem,
+  LocaleConfig,
 } from './types.ts';
 
 export interface BuildOptions {
-  /** Absolute project root (contains srcDir/outDir). */
   root: string;
-  /** Path to a config file; auto-discovered when omitted. */
   config?: string;
-  /** Active theme. The CLI injects `@perfdocs/theme-default`. */
   theme: ThemeModule;
-  /** Inline config for programmatic use / tests (skips file load when provided). */
   inline?: PerfDocsConfig;
-  /** Log each written route. */
   verbose?: boolean;
 }
 
@@ -37,14 +33,31 @@ export interface BuildResult {
   indexRoute: string;
 }
 
+/** A page discovered but not yet rendered. */
+interface Stub {
+  abs: string;
+  srcPath: string;
+  body: string;
+  frontmatter: Record<string, unknown>;
+  /** Full public route, locale segment included (e.g. `/zh/guide/x`). */
+  route: string;
+  /** Route with the locale segment stripped, for in-locale ordering/active state. */
+  scopeRoute: string;
+  locale: string;
+  label: string;
+  order: number | undefined;
+}
+
 /**
- * The end-to-end static build. This function IS the pipeline the docs describe:
+ * The end-to-end static build. Two phases:
  *
- *   config → plugin setup → build:start → [discover → markdown:transform → render →
- *   html:transform → collect(head/attrs/body) → theme.render → write] × N
+ *   A. discover + parse frontmatter → route/locale/title/order per file
+ *      (so navigation can be ordered BEFORE rendering)
+ *   B. per page: markdown:transform → markdown:render(fallback marked) →
+ *      html:transform → collect(head/attrs/body) → theme.render → write
  *
- * Plugins influence every stage through hooks only; none of this file is modified to
- * add functionality, which is the whole extensibility promise.
+ * Everything a user can influence goes through config or hooks; this file is never edited to
+ * add features — the whole extensibility promise.
  */
 export async function build(opts: BuildOptions): Promise<BuildResult> {
   const config = opts.inline
@@ -57,52 +70,59 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
 
   const hooks = new HookRegistry();
   await setupPlugins(config.plugins, { config, root: opts.root, hooks });
-
   await hooks.run('build:start', undefined as never);
 
   const srcAbs = path.resolve(opts.root, config.build.srcDir);
-  if (!existsSync(srcAbs)) {
-    throw new Error(`Source directory not found: ${srcAbs}`);
+  if (!existsSync(srcAbs)) throw new Error(`Source directory not found: ${srcAbs}`);
+
+  const css = await composeCss(config, opts.theme.css());
+
+  // --- Phase A: discover & stub ---
+  const files = await discoverPages(srcAbs, config.build.extensions);
+  const stubs: Stub[] = [];
+  for (const abs of files) {
+    const raw = await readFile(abs, 'utf8');
+    const { data: frontmatter, body } = splitFrontmatter(raw);
+    const route = routeFor(abs, srcAbs);
+    const { locale, scopeRoute } = resolveLocale(route, config.i18n);
+    stubs.push({
+      abs,
+      srcPath: path.relative(opts.root, abs).replace(/\\/g, '/'),
+      body,
+      frontmatter,
+      route,
+      scopeRoute,
+      locale,
+      label:
+        str(frontmatter['sidebarTitle']) ??
+        str(frontmatter['title']) ??
+        deriveTitle(body) ??
+        titleFromRoute(scopeRoute),
+      order: typeof frontmatter['order'] === 'number' ? frontmatter['order'] : undefined,
+    });
   }
 
-  const themeCss = opts.theme.css();
-  const css = await composeCss(config, themeCss);
+  // --- Navigation, scoped per locale + ordered by mode ---
+  const navByLocale = buildNav(stubs, config);
 
-  const files = await discoverPages(srcAbs, config.build.extensions);
-  const routes = files.map((abs) => routeFor(abs, srcAbs));
-  const nav: NavItem[] = routes
-    .map((r, i) => ({ route: r.route, srcPath: files[i]! }))
-    .sort((a, b) => orderRank(a.route) - orderRank(b.route) || a.route.localeCompare(b.route))
-    .map((x) => ({
-      text: x.route === '/' ? 'Introduction' : titleFromRoute(x.route),
-      link: withBase(config.site.base, x.route),
-    }));
-
+  // --- Phase B: render ---
   const outAbs = path.resolve(opts.root, config.build.outDir);
   const pages: PageMeta[] = [];
 
-  for (const [i, abs] of files.entries()) {
-    const route = routes[i]!.route;
-    const raw = await readFile(abs, 'utf8');
-    const { data: frontmatter, body } = splitFrontmatter(raw);
-
+  for (const s of stubs) {
     const page: PageMeta = {
-      srcPath: path.relative(opts.root, abs).replace(/\\/g, '/'),
-      route,
-      title:
-        (typeof frontmatter['title'] === 'string' ? frontmatter['title'] : undefined) ??
-        (route === '/' ? config.site.title : titleFromRoute(route)),
-      raw: body,
+      srcPath: s.srcPath,
+      route: s.route,
+      title: s.scopeRoute === '/' ? s.label || config.site.title : s.label,
+      raw: s.body,
       html: '',
-      frontmatter,
+      frontmatter: s.frontmatter,
     };
 
-    let currentRaw = body;
+    let currentRaw = s.body;
     currentRaw = ((await hooks.run('markdown:transform', { page, raw: currentRaw }, currentRaw)) ??
       currentRaw) as string;
 
-    // Renderer is pluggable: if a plugin produced HTML via `markdown:render`, use it;
-    // otherwise fall back to the built-in marked pipeline.
     const rendered = (await hooks.run(
       'markdown:render',
       { page, raw: currentRaw, config },
@@ -117,8 +137,9 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
     const head = (await hooks.run('html:head', { page })) as string;
     const bodyPrepend = (await hooks.run('body:prepend', { page })) as string;
     const pluginAttrs = (await hooks.run('html:attrs', { page })) as Record<string, string>;
-    const htmlAttrs = { lang: 'en', ...pluginAttrs };
+    const htmlAttrs = { lang: s.locale, ...pluginAttrs };
 
+    const t = makeT(config.i18n, s.locale);
     const ctx = {
       page,
       config,
@@ -126,26 +147,92 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
       head,
       htmlAttrs,
       bodyPrepend,
-      nav,
+      nav: navByLocale.get(s.locale) ?? [],
       title: page.title === config.site.title ? page.title : `${page.title} · ${config.site.title}`,
       toc: buildToc(page.html),
-      urls: {
-        home: config.site.base,
-        current: withBase(config.site.base, route),
-      },
+      urls: { home: config.site.base, current: withBase(config.site.base, s.route) },
+      i18n: { locale: s.locale, t },
     };
 
     const htmlDoc = opts.theme.render(ctx as never);
-    await writePage(outAbs, route, htmlDoc, config.build.prettyUrls);
+    await writePage(outAbs, s.route, htmlDoc, config.build.prettyUrls);
     pages.push(page);
 
-    if (opts.verbose) console.log(`  ✓ ${route}`);
+    if (opts.verbose) console.log(`  ✓ ${s.route}`);
   }
 
   return { config, pages, outDir: outAbs, indexRoute: '/' };
 }
 
-// --- helpers ---------------------------------------------------------------
+// --- navigation -----------------------------------------------------------
+
+function buildNav(stubs: Stub[], config: ResolvedConfig): Map<string, NavItem[]> {
+  const byLocale = new Map<string, Stub[]>();
+  for (const s of stubs) {
+    const arr = byLocale.get(s.locale) ?? [];
+    arr.push(s);
+    byLocale.set(s.locale, arr);
+  }
+
+  const navOrder = new Map<string, number>();
+  (config.site.nav ?? []).forEach((n, i) => {
+    const key = n.link.replace(config.site.base, '/') || '/';
+    navOrder.set(key, i);
+  });
+
+  const out = new Map<string, NavItem[]>();
+  const mode = config.site.navFrom;
+  for (const [locale, list] of byLocale) {
+    const t = makeT(config.i18n, locale);
+    const sorted = [...list].sort((a, b) => {
+      if ((a.scopeRoute === '/') !== (b.scopeRoute === '/')) return a.scopeRoute === '/' ? -1 : 1;
+      if (mode !== 'auto') {
+        const oa = a.order ?? Number.MAX_SAFE_INTEGER;
+        const ob = b.order ?? Number.MAX_SAFE_INTEGER;
+        if (oa !== ob) return oa - ob;
+      }
+      if (mode === 'config') {
+        const ca = navOrder.get(a.scopeRoute) ?? Number.MAX_SAFE_INTEGER;
+        const cb = navOrder.get(b.scopeRoute) ?? Number.MAX_SAFE_INTEGER;
+        if (ca !== cb) return ca - cb;
+      }
+      return a.route.localeCompare(b.route);
+    });
+    out.set(
+      locale,
+      sorted.map((s) => ({
+        text: s.scopeRoute === '/' ? t('introduction', 'Introduction') : s.label,
+        link: withBase(config.site.base, s.route),
+      })),
+    );
+  }
+  return out;
+}
+
+// --- i18n -----------------------------------------------------------------
+
+function resolveLocale(
+  route: string,
+  i18n: LocaleConfig | undefined,
+): { locale: string; scopeRoute: string } {
+  if (!i18n || i18n.locales.length === 0) return { locale: 'en', scopeRoute: route };
+  const seg = route.split('/').filter(Boolean)[0];
+  if (seg && i18n.locales.includes(seg) && seg !== (i18n.rootLocale ?? i18n.defaultLocale)) {
+    const rest = route.replace(new RegExp(`^/${seg}`), '') || '/';
+    return { locale: seg, scopeRoute: rest };
+  }
+  return { locale: i18n.defaultLocale, scopeRoute: route };
+}
+
+function makeT(i18n: LocaleConfig | undefined, locale: string) {
+  const merged = {
+    ...(i18n?.messages?.[i18n.defaultLocale] ?? {}),
+    ...(i18n?.messages?.[locale] ?? {}),
+  };
+  return (key: string, fallback: string): string => merged[key] ?? fallback;
+}
+
+// --- helpers --------------------------------------------------------------
 
 async function setupPlugins(plugins: Plugin[], base: Omit<PluginContext, 'info' | 'warn'>) {
   const ctx: PluginContext = {
@@ -176,17 +263,20 @@ async function discoverPages(dir: string, extensions: string[]): Promise<string[
   return out;
 }
 
-function routeFor(abs: string, srcAbs: string): { route: string; order: number } {
+function routeFor(abs: string, srcAbs: string): string {
   const rel = path.relative(srcAbs, abs).replace(/\\/g, '/');
   const noExt = rel.replace(/\.[^.]+$/, '');
   const clean = noExt.replace(/(^|\/)index$/, (m: string) => (m === 'index' ? '' : '/'));
-  const route = clean === '' ? '/' : `/${clean}`;
-  return { route, order: 0 };
+  return clean === '' ? '/' : `/${clean}`;
 }
 
-function orderRank(route: string): number {
-  if (route === '/') return -1;
-  return route.startsWith('/guide') ? 0 : 1;
+function deriveTitle(md: string): string | undefined {
+  const m = /^#\s+(.+?)\s*$/m.exec(md);
+  return m?.[1]?.replace(/[:][a-z0-9_+-]+[:]/gi, '').trim() || undefined;
+}
+
+function str(v: unknown): string | undefined {
+  return typeof v === 'string' && v ? v : undefined;
 }
 
 function titleFromRoute(route: string): string {

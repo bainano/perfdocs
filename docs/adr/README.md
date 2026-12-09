@@ -22,3 +22,5 @@ the system is shaped this way — not just _what_ it does.
 | 0005 | [Theming via design tokens](0005-theming.md)                                    | Accepted |
 | 0006 | [Development conventions](0006-dev-conventions.md)                              | Accepted |
 | 0007 | [Content pipeline is a plugin (remark/rehype)](0007-content-pipeline-plugin.md) | Accepted |
+| 0008 | [Config validation with valibot](0008-config-validation.md)                     | Accepted |
+| 0009 | [Dev server: watch + WebSocket, no bundler](0009-dev-server.md)                 | Accepted |

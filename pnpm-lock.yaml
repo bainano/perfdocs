@@ -53,6 +53,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@perfdocs/types':
+        specifier: workspace:*
+        version: link:../types
       marked:
         specifier: ^15
         version: 15.0.12
@@ -102,6 +105,8 @@ importers:
       '@perfdocs/core':
         specifier: workspace:*
         version: link:../core
+
+  packages/types: {}
 
 packages:
 

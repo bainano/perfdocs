@@ -14,8 +14,9 @@ export const theme: ThemeModule = {
       .map(([k, v]) => `${k}="${escapeAttr(v)}"`)
       .join(' ');
 
-    const sidebar = renderSidebar(ctx);
-    const toc = renderToc(ctx);
+    const t = ctx.i18n?.t ?? ((_key: string, fb: string) => fb);
+    const sidebar = renderSidebar(ctx, t);
+    const toc = renderToc(ctx, t);
     const topNav = (ctx.config.site.nav ?? [])
       .map((a) => `<a href="${escapeAttr(a.link)}">${escapeHtml(a.text)}</a>`)
       .join('');
@@ -41,7 +42,7 @@ ${ctx.bodyPrepend}
 <header class="pd-header">
   <a class="pd-brand" href="${escapeAttr(ctx.urls.home)}"><span class="dot"></span>${escapeHtml(title)}</a>
   <nav class="pd-nav">${topNav}</nav>
-  <button class="pd-scheme-toggle" id="pd-scheme-toggle" aria-label="Toggle color scheme">◐</button>
+  <button class="pd-scheme-toggle" id="pd-scheme-toggle" aria-label="${escapeAttr(t('toggleScheme', 'Toggle color scheme'))}">◐</button>
 </header>
 <div class="pd-shell">
   <aside class="pd-sidebar">${sidebar}</aside>
@@ -58,7 +59,7 @@ ${footer}
   },
 };
 
-function renderSidebar(ctx: RenderContext): string {
+function renderSidebar(ctx: RenderContext, t: (k: string, fb: string) => string): string {
   if (ctx.nav.length === 0) return '';
   const current = ctx.page.route;
   const links = ctx.nav
@@ -68,15 +69,17 @@ function renderSidebar(ctx: RenderContext): string {
       return `<a href="${escapeAttr(a.link)}" class="${isActive ? 'active' : ''}">${escapeHtml(a.text)}</a>`;
     })
     .join('\n      ');
-  return `<div class="group-title">Docs</div>\n      ${links}`;
+  return `<div class="group-title">${escapeHtml(t('docs', 'Docs'))}</div>\n      ${links}`;
 }
 
-function renderToc(ctx: RenderContext): string {
+function renderToc(ctx: RenderContext, t: (k: string, fb: string) => string): string {
   if (ctx.toc.length === 0) return '<aside class="pd-toc"></aside>';
   const items = ctx.toc
-    .map((t) => `<a class="lvl-${t.level}" href="#${escapeAttr(t.id)}">${escapeHtml(t.text)}</a>`)
+    .map(
+      (it) => `<a class="lvl-${it.level}" href="#${escapeAttr(it.id)}">${escapeHtml(it.text)}</a>`,
+    )
     .join('\n      ');
-  return `<aside class="pd-toc"><div class="toc-title">On this page</div>${items}</aside>`;
+  return `<aside class="pd-toc"><div class="toc-title">${escapeHtml(t('onThisPage', 'On this page'))}</div>${items}</aside>`;
 }
 
 function escapeHtml(s: string): string {

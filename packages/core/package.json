@@ -20,6 +20,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@perfdocs/types": "workspace:*",
     "marked": "^15"
   }
 }
