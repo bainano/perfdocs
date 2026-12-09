@@ -18,14 +18,16 @@ This example site is itself built by PerfDocs — you are looking at the tool do
 
 ## What you get
 
-| Capability                | Status        |
-| ------------------------- | ------------- |
-| Markdown → static HTML    | available now |
-| Token-driven theming      | available now |
-| Plugin hook system        | available now |
-| Dev server + live reload  | available now |
-| MDX / remark AST pipeline | stage 2       |
-| Local full-text search    | stage 4       |
+| Capability                 | Status        |
+| -------------------------- | ------------- |
+| Markdown → static HTML     | available now |
+| Token-driven theming       | available now |
+| Config-level theme swap    | available now |
+| Plugin hook system         | available now |
+| remark/rehype AST + `:::`  | available now |
+| Dev server + live reload   | available now |
+| i18n scaffold (per-locale) | available now |
+| Local full-text search     | stage 4       |
 
 ## Next steps
 

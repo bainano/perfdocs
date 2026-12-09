@@ -17,28 +17,36 @@ PerfDocs separates the three things that change independently:
 **Input → output pipeline** (the only place hooks fire):
 
 ```
-load+resolve config
-   └─► instantiate plugins (each registers hooks)
+load+resolve config  (defaults → optional valibot validation)
+   └─► instantiate plugins (config.plugins + CLI dev plugin; each registers hooks)
         └─► emit build:start
-             └─► for each content file:
-                  split frontmatter
-                  └─► waterfall  markdown:transform   (raw md)
-                       render Markdown → HTML
-                       waterfall  html:transform       (body)
-                       collect    html:head            (head snippets)
-                       collect    body:prepend
-                       merge      html:attrs           (<html> attributes)
-                       └─► theme.render(RenderContext) → full document
-                            └─► write outDir/<route>/index.html
+             └─► phase A: discover → split frontmatter → route/locale/title/order per file
+                  └─► derive per-locale navigation (auto | frontmatter | config)
+             └─► phase B: for each page:
+                  waterfall  markdown:transform   (raw md)
+                  waterfall  markdown:render       (plugin may fully replace the renderer)
+                     └─► fallback: built-in marked render
+                  waterfall  html:transform        (body)
+                  collect    html:head             (head snippets)
+                  collect    body:prepend
+                  merge      html:attrs            (<html> attributes)
+                  └─► theme.render(RenderContext) → full document
+                       └─► write outDir/<route>/index.html
+             └─► emit build:end  (side effects: sitemap.xml, RSS, search index…)
 ```
+
+The active theme is `config.themeModule ?? cliInjectedDefault` — a site can replace the whole
+theme from config (see `examples/custom-theme`).
 
 ## Packages (shards)
 
-| Package                   | Responsibility                                                                                                          | Depends on                   |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `@perfdocs/core`          | config model + defaults, markdown→HTML, `HookRegistry`, `build()` orchestrator, `ThemeModule`/`RenderContext` contracts | `marked`                     |
-| `@perfdocs/theme-default` | a `ThemeModule`: token-driven `theme.css` + document `render(ctx)`                                                      | `core` (types/contract only) |
-| `@perfdocs/cli`           | `dev` / `build` / `preview`, static file server, fs-watch live reload                                                   | `core`, `theme-default`      |
+| Package                   | Responsibility                                                                                                | Depends on                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `@perfdocs/types`         | dependency-free public contracts (config, `HookMap`, `ThemeModule`, `RenderContext`)                          | — (nothing)                 |
+| `@perfdocs/core`          | config model + defaults, markdown→HTML, `HookRegistry`, `build()` orchestrator, theme/routing/i18n            | `@perfdocs/types`, `marked` |
+| `@perfdocs/plugin-mdx`    | unified/remark/rehype pipeline: GFM, `:::` containers, heading anchors/slug → delivered via `markdown:render` | `@perfdocs/core` (types)    |
+| `@perfdocs/theme-default` | a `ThemeModule`: token-driven `theme.css` + document `render(ctx)`                                            | `@perfdocs/core` (contract) |
+| `@perfdocs/cli`           | `dev` / `build` / `preview`, static server, fs-watch + hand-rolled WebSocket live reload                      | `core`, `theme-default`     |
 
 Later shards: `types` (public API), `create`, `plugin-*`. See [ADR-0003](adr/0003-monorepo-sharding.md).
 
@@ -62,10 +70,15 @@ Later shards: `types` (public API), `create`, `plugin-*`. See [ADR-0003](adr/000
 
 ## Where each stage lands
 
-- **Stage 1 (now):** this skeleton, runnable, with the hook system and token theming real.
-- **Stage 2:** swap `marked` internals for unified/remark (AST plugins), MDX, config validation,
-  proper dev-server/HMR, richer routing/nav, frontmatter schema, i18n scaffolding.
-- **Stage 3:** content collections, theme slots, `@perfdocs/types` extraction, example gallery.
-- **Stage 4:** search, containers/callouts, tabs, diagrams, SEO/RSS/sitemap, analytics.
+- **Stage 1:** skeleton, hook system, token theming, CLI, example — done, pushed.
+- **Stage 2 (mostly done):** `@perfdocs/plugin-mdx` (unified/remark/rehype AST, GFM, containers,
+  anchors) delivered through the new `markdown:render` hook; `@perfdocs/types` extracted;
+  per-locale routing + nav ordering (auto/frontmatter/config); i18n scaffold; live-reload dev
+  server via a hand-rolled WebSocket; config-level `themeModule`; `build:end` hook. Remaining:
+  valibot config validation.
+- **Stage 3:** content collections (frontmatter schema), theme slots, `@perfdocs/types`-only deps
+  audit, packaged theme gallery, compiled CLI bin for npm installs.
+- **Stage 4:** local full-text search, tabs, diagrams, RSS/sitemap plugins, analytics, asset
+  externalization + CSP.
 - **Stage 5:** `create-perfect-docs` scaffolder, CLI polish.
-- **Stage 6:** tests, CI, Changesets, dogfooded docs site, GitHub-ready polish.
+- **Stage 6:** Vitest/Playwright, CI, Changesets, dogfooded docs site, GitHub-ready polish.

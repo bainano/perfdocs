@@ -3,9 +3,11 @@
 > A lightweight, highly customizable, **extensible** open-source tool for generating
 > professional documentation sites — so you never rebuild docs plumbing for every product.
 
-⚠️ **Status: pre-alpha (Stage 1).** The sharded monorepo, core build pipeline, token-driven
-default theme, plugin hook system, CLI and this example site are all runnable today. Search,
-MDX, scaffolding and release tooling land in later stages — see [Roadmap](#roadmap).
+⚠️ **Status: pre-alpha (Stage 2 — engine hardening).** The sharded monorepo, a fully pluggable
+Markdown→HTML pipeline (`@perfdocs/plugin-mdx` on unified/remark/rehype), token-driven theme with
+config-level theme replacement, the plugin hook system (incl. `build:end`), i18n scaffold, a
+live-reload CLI and three example sites are all runnable today. Search, scaffolding and release
+tooling land in later stages — see [Roadmap](#roadmap).
 
 ---
 
@@ -61,7 +63,7 @@ export default defineConfig({ theme: { tokens: { '--pd-brand': '#ff5c8a' } } });
 Markdown ─▶ config ─▶ plugin hooks ─▶ theme.render() ─▶ static HTML
 (data) (behavior) (appearance)
 
-```
+````
 
 Three orthogonal axes, all user-controllable:
 
@@ -75,22 +77,23 @@ See [ADR-0004](docs/adr/0004-config-and-plugin-api.md) for why these three and n
 
 ## Repository layout (the sharding)
 
-```
-
+```text
 packages/
-core/ # engine: config model, markdown pipeline, hooks, build
-theme-default/ # swappable token-driven default theme
-cli/ # dev / build / preview commands
-types/ # (Stage 2) shared public types, split from core
-plugin-*/ # (Stage 3+) first-party plugins
+  core/            # engine: config, markdown pipeline, hooks, build orchestration
+  types/           # dependency-free public contracts (split from core, Stage 2)
+  theme-default/   # swappable, token-driven default theme (an ordinary ThemeModule)
+  plugin-mdx/      # unified/remark/rehype content pipeline, delivered as a plugin
+  cli/             # dev / build / preview commands, live-reload server
+  plugin-*/        # (Stage 3+) more first-party plugins
 examples/
-basic/ # runnable example that proves the extension story
+  basic/           # tokens + user-CSS + plugins; i18n scaffold; the extension story in one site
+  custom-theme/    # a whole theme replaced via config (no core edits)
+  plugin-authoring/ # every hook exercised; emits a sitemap via build:end
 docs/
-adr/ # Architecture Decision Records (the "why")
-architecture.md # the map of the system
-scripts/ # repo tooling
-
-```
+  adr/             # Architecture Decision Records (the "why") — 0001…0009
+  architecture.md  # the map of the system
+scripts/           # repo tooling
+````
 
 The **shard map and rationale** are in [ADR-0003](docs/adr/0003-monorepo-sharding.md). Each
 package is independently versioned and publishable.
@@ -104,15 +107,14 @@ package is independently versioned and publishable.
 
 ## Roadmap
 
-- **Stage 1 — Foundations (this commit)**: governance, core pipeline, default theme, CLI, example.
-- **Stage 2 — Engine**: `unified`/remark AST pipeline, MDX, config validation, dev-server HMR, routing/nav, i18n scaffolding.
-- **Stage 3 — Extension**: full plugin API, theme slots, content collections, `@perfdocs/types`.
-- **Stage 4 — Features**: local full-text search, tabs, callouts/containers, diagrams, SEO, RSS, analytics.
-- **Stage 5 — Authoring DX**: `create-perfect-docs`, CLI polish, example gallery.
-- **Stage 6 — Quality & release**: Vitest + Playwright, GitHub Actions, Changesets, dogfood docs site, GitHub-ready.
+- **Stage 1 — Foundations** ✅: governance, core pipeline, default theme, CLI, example, ADRs, pushed to GitHub.
+- **Stage 2 — Engine** 🔶 (mostly done): `markdown:render` pluggable renderer + `@perfdocs/plugin-mdx` (remark/rehype, GFM, containers) ✅; `@perfdocs/types` shard ✅; nav ordering (auto/frontmatter/config) ✅; i18n scaffold ✅; live-reload dev server (hand-rolled WS) ✅; `themeModule` + `build:end` hooks ✅; **valibot config validation** in progress.
+- **Stage 3 — Extension**: theme slots, content collections, plugin-`ws`/search scaffolding, example gallery, extract compiled CLI bin.
+- **Stage 4 — Features**: local full-text search, tabs, diagrams, RSS, analytics, externalized assets/CSP.
+- **Stage 5 — Authoring DX**: `create-perfect-docs`, CLI polish.
+- **Stage 6 — Quality & release**: Vitest + Playwright, GitHub Actions, Changesets, dogfooded docs site.
 
 ## License
 
 [MIT](LICENSE). PerfDocs is free to use, modify and redistribute; attribution is the only
 condition. PRs welcome — read [CONTRIBUTING.md](CONTRIBUTING.md) first.
-```
