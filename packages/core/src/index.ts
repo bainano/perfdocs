@@ -9,6 +9,7 @@ export { build } from './build.ts';
 export type { BuildOptions, BuildResult } from './build.ts';
 
 export { resolveConfig, mergeConfig, normalizeBase, defineConfig } from './config.ts';
+export { assertValidConfig, ConfigValidationError, configSchema } from './schema.ts';
 export {
   renderMarkdown,
   extractTitle,

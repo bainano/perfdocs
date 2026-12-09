@@ -42,6 +42,36 @@ importers:
         specifier: workspace:*
         version: link:../../packages/theme-default
 
+  examples/custom-theme:
+    dependencies:
+      '@perfdocs/cli':
+        specifier: workspace:*
+        version: link:../../packages/cli
+      '@perfdocs/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@perfdocs/plugin-mdx':
+        specifier: workspace:*
+        version: link:../../packages/plugin-mdx
+      '@perfdocs/theme-default':
+        specifier: workspace:*
+        version: link:../../packages/theme-default
+
+  examples/plugin-authoring:
+    dependencies:
+      '@perfdocs/cli':
+        specifier: workspace:*
+        version: link:../../packages/cli
+      '@perfdocs/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@perfdocs/plugin-mdx':
+        specifier: workspace:*
+        version: link:../../packages/plugin-mdx
+      '@perfdocs/theme-default':
+        specifier: workspace:*
+        version: link:../../packages/theme-default
+
   packages/cli:
     dependencies:
       '@perfdocs/core':
@@ -59,6 +89,9 @@ importers:
       marked:
         specifier: ^15
         version: 15.0.12
+      valibot:
+        specifier: ^1
+        version: 1.6.0(typescript@5.9.3)
 
   packages/plugin-mdx:
     dependencies:
@@ -854,6 +887,14 @@ packages:
 
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
+
+  valibot@1.6.0:
+    resolution: {integrity: sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ==}
+    peerDependencies:
+      typescript: '>=5'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   vfile-message@4.0.4:
     resolution: {integrity: sha512-66ycRswIkNmHH9PHku7ADtv5RVwgIrOcuv3J8Svz6h4qgGRrKVa+9/neuKyJZUXyOpYwLTvS+whZ4R2urHHgQg==}
@@ -1890,6 +1931,10 @@ snapshots:
   uri-js@4.4.1:
     dependencies:
       punycode: 2.3.1
+
+  valibot@1.6.0(typescript@5.9.3):
+    optionalDependencies:
+      typescript: 5.9.3
 
   vfile-message@4.0.4:
     dependencies:

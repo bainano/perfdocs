@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@perfdocs/types": "workspace:*",
-    "marked": "^15"
+    "marked": "^15",
+    "valibot": "^1"
   }
 }

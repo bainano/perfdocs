@@ -2,6 +2,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { DEFAULT_CONFIG, type PerfDocsConfig, type ResolvedConfig } from './types.ts';
+import { assertValidConfig } from './schema.ts';
 
 const CONFIG_CANDIDATES = [
   'perfdocs.config.ts',
@@ -35,6 +36,9 @@ export async function resolveConfig(root: string, explicitPath?: string): Promis
     configPath = found;
     userConfig = await importConfigFile(found);
   }
+
+  // Runtime gate: precise, path-annotated errors for declarative config mistakes (ADR-0008).
+  assertValidConfig(userConfig, configPath);
 
   return mergeConfig(root, configPath, userConfig);
 }
