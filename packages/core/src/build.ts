@@ -23,6 +23,8 @@ export interface BuildOptions {
   config?: string;
   theme: ThemeModule;
   inline?: PerfDocsConfig;
+  /** Plugins merged after the user's `config.plugins` (CLI injects dev-mode helpers here). */
+  additionalPlugins?: Plugin[];
   verbose?: boolean;
 }
 
@@ -69,7 +71,11 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
     : await resolveConfig(opts.root, opts.config);
 
   const hooks = new HookRegistry();
-  await setupPlugins(config.plugins, { config, root: opts.root, hooks });
+  await setupPlugins([...config.plugins, ...(opts.additionalPlugins ?? [])], {
+    config,
+    root: opts.root,
+    hooks,
+  });
   await hooks.run('build:start', undefined as never);
 
   const srcAbs = path.resolve(opts.root, config.build.srcDir);

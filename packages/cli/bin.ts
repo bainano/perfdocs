@@ -3,12 +3,15 @@
 // what makes "zero build to get started" true for local development. Stage 3 publishes a
 // compiled bin for npm installs; the command surface below is the stable contract.
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
+import type { Socket } from 'node:net';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { watch } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
 import { build } from '@perfdocs/core';
+import type { Plugin } from '@perfdocs/core';
 import theme from '@perfdocs/theme-default';
 
 const argv = process.argv.slice(2);
@@ -29,13 +32,20 @@ async function main() {
       break;
     case 'dev':
     case 'start': {
-      await runBuild(false);
       const port = Number(opts.port ?? 4173);
+      await runBuild(false, true);
       const outDir = await getOutDir();
-      startServer(outDir, port, true);
+      const { broadcast } = startServer(outDir, port, true);
       startWatch(async () => {
-        await runBuild(false);
-        console.log('  ↻ rebuilt');
+        try {
+          await runBuild(false, true);
+          broadcast('reload');
+          console.log('  ↻ rebuilt');
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          broadcast(JSON.stringify({ type: 'error', message }));
+          console.error('  ✗ build failed:', message);
+        }
       });
       console.log(
         `\n  perfdocs dev  →  http://localhost:${port}\n  watching ${root} … (Ctrl+C to stop)\n`,
@@ -63,9 +73,15 @@ async function main() {
   }
 }
 
-async function runBuild(verbose: boolean) {
+async function runBuild(verbose: boolean, dev = false) {
   const started = Date.now();
-  const res = await build({ root, config: opts.config, theme, verbose });
+  const res = await build({
+    root,
+    config: opts.config,
+    theme,
+    verbose,
+    additionalPlugins: dev ? [devLiveReload()] : undefined,
+  });
   if (verbose) {
     console.log(
       `\n  ✓ built ${res.pages.length} page(s) → ${path.relative(root, res.outDir) || '.'} in ${Date.now() - started}ms\n`,
@@ -82,6 +98,7 @@ async function getOutDir(): Promise<string> {
 }
 
 function startServer(dir: string, port: number, spaFallback: boolean) {
+  const clients = new Set<Socket>();
   const server = createServer((req, res) => {
     const url = decodeURIComponent((req.url ?? '/').split('?')[0]!);
     const target = path.join(dir, path.normalize(url));
@@ -108,6 +125,42 @@ function startServer(dir: string, port: number, spaFallback: boolean) {
     res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
     res.end('404 Not Found');
   });
+
+  // Minimal RFC 6455 upgrade for the live-reload channel (no external `ws` dependency).
+  server.on('upgrade', (req, socket: Socket) => {
+    const isWs = (req.url ?? '').split('?')[0] === '/__perfdocs-ws';
+    const key = req.headers['sec-websocket-key'];
+    if (!isWs || typeof key !== 'string') {
+      socket.destroy();
+      return;
+    }
+    const accept = createHash('sha1')
+      .update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11')
+      .digest('base64');
+    socket.write(
+      'HTTP/1.1 101 Switching Protocols\r\n' +
+        'Upgrade: websocket\r\n' +
+        'Connection: Upgrade\r\n' +
+        `Sec-WebSocket-Accept: ${accept}\r\n\r\n`,
+    );
+    clients.add(socket);
+    socket.on('close', () => clients.delete(socket));
+    socket.on('error', () => clients.delete(socket));
+    // Drain client frames so the socket doesn't buffer; we don't need client→server messages.
+    socket.on('data', () => {});
+  });
+
+  const broadcast = (text: string) => {
+    const frame = encodeFrame(text);
+    for (const s of clients) {
+      try {
+        s.write(frame);
+      } catch {
+        clients.delete(s);
+      }
+    }
+  };
+
   server.on('error', (e: NodeJS.ErrnoException) => {
     if (e.code === 'EADDRINUSE') {
       console.error(`\n  ✗ port ${port} is busy — pass --port <n>\n`);
@@ -116,16 +169,78 @@ function startServer(dir: string, port: number, spaFallback: boolean) {
     throw e;
   });
   server.listen(port);
+  return { broadcast };
 }
+
+/** Encode an unfragmented, unmasked server→client text frame. */
+function encodeFrame(str: string): Buffer {
+  const payload = Buffer.from(str, 'utf8');
+  const len = payload.length;
+  let header: Buffer;
+  if (len < 126) {
+    header = Buffer.from([0x81, len]);
+  } else if (len < 65536) {
+    header = Buffer.alloc(4);
+    header[0] = 0x81;
+    header[1] = 126;
+    header.writeUInt16BE(len, 2);
+  } else {
+    header = Buffer.alloc(10);
+    header[0] = 0x81;
+    header[1] = 127;
+    header.writeBigUInt64BE(BigInt(len), 2);
+  }
+  return Buffer.concat([header, payload]);
+}
+
+/**
+ * Dev-mode plugin (injected by the CLI, never part of user config): adds the live-reload client
+ * and a build-error overlay. Uses `location.host` so the WS endpoint needs no port wiring.
+ */
+function devLiveReload(): Plugin {
+  return {
+    name: 'perfdocs:dev',
+    setup({ hooks }) {
+      hooks.on('html:head', () => `<script>${DEV_CLIENT}</script>`);
+    },
+  };
+}
+
+const DEV_CLIENT = `
+(function(){
+  var url = (location.protocol==='https:'?'wss://':'ws://') + location.host + '/__perfdocs-ws';
+  var overlay = null;
+  function showError(msg){
+    if(!overlay){
+      overlay=document.createElement('div');
+      overlay.id='pd-dev-error';
+      overlay.setAttribute('style','position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;background:#2a1215;color:#ffd7d7;font:13px/1.5 monospace;padding:14px 18px;border-top:3px solid #e0455a;z-index:99999;white-space:pre-wrap');
+      document.body.appendChild(overlay);
+    }
+    overlay.textContent = 'PerfDocs build error\\n\\n' + msg;
+  }
+  function connect(){
+    var ws; try{ ws=new WebSocket(url); }catch(e){ return; }
+    ws.onmessage=function(ev){
+      if(ev.data==='reload'){ location.reload(); return; }
+      try{ var d=JSON.parse(ev.data); if(d.type==='error') showError(d.message); }catch(_){}
+    };
+    ws.onclose=function(){ setTimeout(connect, 800); };
+    ws.onerror=function(){ try{ws.close();}catch(_){}};
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',connect); else connect();
+})();
+`;
 
 function startWatch(cb: () => Promise<void>) {
   let timer: ReturnType<typeof setTimeout> | null = null;
-  const srcDir = path.join(root, 'docs');
-  const dir = existsSync(srcDir) ? srcDir : root;
+  const RELEVANT = /\.(md|mdx|css|json|ya?ml|ts|tsx|js)$/i;
   try {
-    watch(dir, { recursive: true }, (_e, file) => {
-      if (file && /[\\/](dist|node_modules)[\\/]/.test(String(file))) return;
-      if (String(file).endsWith('.md')) {
+    watch(root, { recursive: true }, (_e, file) => {
+      const f = String(file ?? '');
+      if (/[\\/](dist|build|node_modules|\.perfdocs|\.git)[\\/]/.test(f) || f.endsWith('.log'))
+        return;
+      if (RELEVANT.test(f)) {
         if (timer) clearTimeout(timer);
         timer = setTimeout(() => void cb(), 60);
       }
