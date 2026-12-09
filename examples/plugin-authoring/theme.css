@@ -1,0 +1,15 @@
+/* Extra styling for the plugin-authoring demo (layer 2 of the theming ladder). */
+.pd-meta {
+  color: var(--pd-text-muted);
+  font-size: 13px;
+  margin: 0 0 18px;
+}
+.pd-edit {
+  margin-top: 40px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--pd-border);
+  font-size: 14px;
+}
+.pd-edit a {
+  color: var(--pd-text-soft);
+}

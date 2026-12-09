@@ -72,6 +72,7 @@ export function mergeConfig(
     },
     i18n: user.i18n,
     plugins: user.plugins ?? [],
+    themeModule: user.themeModule,
     user: user.user ?? {},
     configPath,
   };

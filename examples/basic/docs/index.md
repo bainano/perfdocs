@@ -31,4 +31,3 @@ This example site is itself built by PerfDocs — you are looking at the tool do
 
 Head to [Getting started](/guide/getting-started) to build your own site, or read
 [Theming](/guide/theming) to make it yours.
-

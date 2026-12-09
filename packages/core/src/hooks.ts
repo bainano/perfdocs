@@ -83,6 +83,7 @@ export class HookRegistry implements HookRegistrar {
  */
 const HOOK_MODE = {
   'build:start': 'collect',
+  'build:end': 'collect',
   'markdown:transform': 'waterfall',
   'markdown:render': 'waterfall',
   'html:transform': 'waterfall',

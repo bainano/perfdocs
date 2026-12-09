@@ -161,6 +161,12 @@ export interface PluginContext {
 export interface HookMap {
   /** Fired once before content is discovered. */
   'build:start': { payload: void; result: void; mode: 'collect' };
+  /** Fired once after every page is rendered, before returning — for sitemap/RSS/search index. */
+  'build:end': {
+    payload: { config: ResolvedConfig; outDir: string; root: string; pages: PageMeta[] };
+    result: void;
+    mode: 'collect';
+  };
   /** Transform raw markdown before it becomes HTML. */
   'markdown:transform': {
     payload: { page: PageMeta; raw: string };
@@ -233,6 +239,12 @@ export interface PerfDocsConfig {
   i18n?: LocaleConfig;
   plugins?: Plugin[];
   /**
+   * Provide an entirely custom theme (a `ThemeModule`). When set, it replaces the theme the
+   * CLI would otherwise inject (`@perfdocs/theme-default`) — proof that themes are ordinary,
+   * swappable packages, not privileged core internals.
+   */
+  themeModule?: ThemeModule;
+  /**
    * Arbitrary user data shared with plugins via `ctx.config.user`.
    * The escape hatch that prevents "I need the core to expose X" feature pressure.
    */
@@ -247,6 +259,7 @@ export interface ResolvedConfig {
   build: Required<BuildConfig>;
   i18n?: LocaleConfig;
   plugins: Plugin[];
+  themeModule?: ThemeModule;
   user: Record<string, unknown>;
   /** Absolute path of the config file (or the root when built programmatically). */
   configPath: string;

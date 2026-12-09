@@ -78,10 +78,13 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
   });
   await hooks.run('build:start', undefined as never);
 
+  // A config-provided themeModule overrides the CLI-injected default — themes are swappable.
+  const activeTheme = config.themeModule ?? opts.theme;
+
   const srcAbs = path.resolve(opts.root, config.build.srcDir);
   if (!existsSync(srcAbs)) throw new Error(`Source directory not found: ${srcAbs}`);
 
-  const css = await composeCss(config, opts.theme.css());
+  const css = await composeCss(config, activeTheme.css());
 
   // --- Phase A: discover & stub ---
   const files = await discoverPages(srcAbs, config.build.extensions);
@@ -160,12 +163,14 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
       i18n: { locale: s.locale, t },
     };
 
-    const htmlDoc = opts.theme.render(ctx as never);
+    const htmlDoc = activeTheme.render(ctx as never);
     await writePage(outAbs, s.route, htmlDoc, config.build.prettyUrls);
     pages.push(page);
 
     if (opts.verbose) console.log(`  ✓ ${s.route}`);
   }
+
+  await hooks.run('build:end', { config, outDir: outAbs, root: opts.root, pages });
 
   return { config, pages, outDir: outAbs, indexRoute: '/' };
 }

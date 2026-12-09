@@ -1,0 +1,17 @@
+{
+  "name": "custom-theme-example",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "perfdocs dev",
+    "build": "perfdocs build",
+    "preview": "perfdocs preview"
+  },
+  "dependencies": {
+    "@perfdocs/cli": "workspace:*",
+    "@perfdocs/core": "workspace:*",
+    "@perfdocs/plugin-mdx": "workspace:*",
+    "@perfdocs/theme-default": "workspace:*"
+  }
+}

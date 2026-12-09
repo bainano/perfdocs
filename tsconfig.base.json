@@ -18,7 +18,11 @@
     "skipLibCheck": true,
     "declaration": true,
     "sourceMap": true,
-    "outDir": "dist"
+    "outDir": "dist",
+    "baseUrl": ".",
+    "paths": {
+      "@perfdocs/*": ["./packages/*/src"]
+    }
   },
   "exclude": ["node_modules", "dist", "**/dist/**"]
 }
