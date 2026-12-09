@@ -1,0 +1,33 @@
+/* User stylesheet — layer 2 of the theming ladder.
+ * Demonstrates additive customization that never edits core or theme source. */
+
+/* A subtle branded gradient under the header. */
+.pd-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--pd-brand), var(--pd-accent));
+  opacity: 0.7;
+}
+
+/* Friendlier code blocks with a header strip. */
+.pd-content pre {
+  position: relative;
+  box-shadow: var(--pd-shadow);
+}
+
+/* Emphasise the active sidebar item with a brand left bar. */
+.pd-sidebar a.active {
+  box-shadow: inset 3px 0 0 var(--pd-brand);
+}
+
+/* Larger, warmer hero title on the landing page. */
+.pd-content:has(> h1) > h1:first-child {
+  background: linear-gradient(90deg, var(--pd-text), var(--pd-brand));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

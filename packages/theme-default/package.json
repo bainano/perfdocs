@@ -1,0 +1,23 @@
+{
+  "name": "@perfdocs/theme-default",
+  "version": "0.0.0",
+  "type": "module",
+  "description": "PerfDocs default theme: a fully token-driven, light/dark, responsive docs layout that can be swapped or extended without editing core.",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./theme.css": "./theme.css"
+  },
+  "files": ["src", "theme.css", "dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@perfdocs/core": "workspace:*"
+  }
+}

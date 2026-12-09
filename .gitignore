@@ -1,0 +1,34 @@
+# --- dependencies ---
+node_modules/
+.pnpm-store/
+
+# --- build output ---
+dist/
+build/
+*.tsbuildinfo
+packages/*/dist/
+examples/*/dist/
+docs/.perfdocs/
+.perfdocs/
+
+# --- caches / temp ---
+.cache/
+.turbo/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+
+# --- env / local ---
+.env
+.env.*
+!.env.example
+*.local
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# --- editors / os ---
+*.swp
+*~

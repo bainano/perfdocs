@@ -1,0 +1,33 @@
+{
+  "name": "perfdocs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PerfDocs — a lightweight, highly customizable, extensible open-source docs tool (monorepo root).",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.6.0",
+    "pnpm": ">=9"
+  },
+  "packageManager": "pnpm@11.24.0",
+  "scripts": {
+    "build": "pnpm -r --filter \"./packages/**\" run build",
+    "dev": "pnpm --filter basic-example run dev",
+    "start": "pnpm --filter basic-example run start",
+    "build:example": "pnpm --filter basic-example run build",
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "clean": "node scripts/clean.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "@types/node": "^22",
+    "eslint": "^9",
+    "prettier": "^3",
+    "typescript": "^5",
+    "typescript-eslint": "^8"
+  }
+}

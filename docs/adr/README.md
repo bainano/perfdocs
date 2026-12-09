@@ -1,0 +1,23 @@
+# Architecture Decision Records (ADRs)
+
+This directory is PerfDocs' **decision knowledge base**. Every significant, hard-to-reverse
+choice gets a short, immutable record so future contributors (and future us) understand *why*
+the system is shaped this way — not just *what* it does.
+
+## Rules
+
+- **Numbered, append-only.** `000N-title.md`. Never edit an accepted ADR's decision; write a new
+  one that `Supersedes` it.
+- **Small.** Problem, decision, consequences. If it needs a diagram, link one.
+- **Status values:** `Proposed` → `Accepted` → (`Superseded by NNNN` / `Deprecated`).
+
+## Index
+
+| # | Title | Status |
+| - | ----- | ------ |
+| 0001 | [Record architecture decisions](0001-record-adr.md) | Accepted |
+| 0002 | [Technology stack](0002-tech-stack.md) | Accepted |
+| 0003 | [Sharded pnpm monorepo](0003-monorepo-sharding.md) | Accepted |
+| 0004 | [Config = data, plugins = hooks](0004-config-and-plugin-api.md) | Accepted |
+| 0005 | [Theming via design tokens](0005-theming.md) | Accepted |
+| 0006 | [Development conventions](0006-dev-conventions.md) | Accepted |
