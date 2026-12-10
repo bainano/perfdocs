@@ -52,8 +52,13 @@ jobs:
       - name: Unit + integration tests (Vitest)
         run: pnpm test
 
-      - name: Build packages
+      - name: Build packages (publishable dist + .d.ts via tsc -b)
         run: pnpm build
 
-      - name: Build example site (dogfood end-to-end)
-        run: pnpm build:example
+      - name: Build every example site (dogfood end-to-end)
+        run: |
+          pnpm -r --filter "./examples/**" run build
+          pnpm --filter docs-site run build
+
+      - name: a11y + size budget gate (ADR-0006)
+        run: pnpm budget
