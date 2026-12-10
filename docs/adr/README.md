@@ -28,3 +28,4 @@ the system is shaped this way — not just _what_ it does.
 | 0011 | [Quality net: Vitest + GitHub Actions + Changesets](0011-quality-net.md)        | Accepted |
 | 0012 | [Asset externalization + CSP](0012-asset-externalization-csp.md)                | Accepted |
 | 0013 | [Authoring DX: init, commands, JSON schema, strict CSP](0013-authoring-dx.md)   | Accepted |
+| 0014 | [Release & testing strategy](0014-release-and-testing-strategy.md)              | Accepted |

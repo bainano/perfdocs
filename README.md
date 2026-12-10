@@ -128,7 +128,7 @@ package is independently versioned and publishable.
 - **Stage 3 — Extension** ✅: typed frontmatter / content collections (`draft` skip, per-page layout) + `slot:fill` theme regions + `@perfdocs/theme-minimal` packaged theme + dependency-direction audit (`pnpm audit-deps`) shipped.
 - **Stage 4 — Features** ✅: five first-party plugins (`plugin-seo`, `plugin-rss`, `plugin-search`, `plugin-tabs`, `plugin-analytics`) + **asset externalization & CSP** (`build.inlineAssets`, `build.csp`) — all via hooks, zero core edits; each covered by Vitest fixtures and wired into the `examples/first-party` site. Diagrams (mermaid) deferred to a dependency review.
 - **Stage 5 — Authoring DX** ✅: `perfdocs init` scaffold, `add`/`schema` commands + polished `--help`/version, hand-authored config JSON Schema for editor autocomplete, and **strict CSP via write-time asset extraction** (inline `<style>`/`<script>` → hashed files, `unsafe-inline` eliminated); `examples/blog` regression fixture.
-- **Stage 6 — Quality & release** 🔶 (started): **Vitest fixture suite + GitHub Actions CI (lint/typecheck/test/build/audit, Node 22+24) + Changesets** ✅; still ahead: compiled/publishable CLI bin, Playwright e2e, dogfooded docs site.
+- **Stage 6 — Quality & release** ✅: publishable build (`tsc -b` → `dist` + `.d.ts`, `publishConfig`, CLI reads its version), Playwright e2e (non-blocking CI job), a11y + size budget gate (`pnpm budget`), Changesets release wiring (initial `0.1.0` changeset, npm provenance), and the dogfooded `docs-site` deployed to GitHub Pages.
 
 ## License
 

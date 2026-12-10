@@ -16,6 +16,9 @@ docs/.perfdocs/
 .turbo/
 coverage/
 *.log
+/test-results/
+/playwright-report/
+/playwright/.cache/
 .DS_Store
 Thumbs.db
 

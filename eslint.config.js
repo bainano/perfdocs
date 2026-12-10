@@ -45,4 +45,11 @@ export default tseslint.config(
       },
     },
   },
+  {
+    // Playwright config + e2e specs run under Node (process.env) outside the package builds.
+    files: ['playwright.config.ts', 'e2e/**/*.ts'],
+    languageOptions: {
+      globals: { console: 'readonly', process: 'readonly', URL: 'readonly' },
+    },
+  },
 );

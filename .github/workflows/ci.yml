@@ -62,3 +62,21 @@ jobs:
 
       - name: a11y + size budget gate (ADR-0006)
         run: pnpm budget
+
+  # Browser e2e driving the real built site. Kept NON-BLOCKING (continue-on-error) while the
+  # suite is being trusted — browser/network flakiness must not redden the core gate. Flip to
+  # blocking once it is stable.
+  e2e:
+    name: Playwright e2e (chromium)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
