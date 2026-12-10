@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint · Typecheck · Test · Build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm (version from packageManager)
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      # CI has ordinary network; --frozen-lockfile is the reproducibility gate that
+      # proves package.json and pnpm-lock.yaml never drift.
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Dependency-direction audit (ADR-0003 sharding invariant)
+        run: pnpm audit-deps
+
+      - name: Typecheck all packages
+        run: pnpm typecheck
+
+      - name: ESLint
+        run: pnpm lint
+
+      - name: Prettier format check
+        run: pnpm format:check
+
+      - name: Unit + integration tests (Vitest)
+        run: pnpm test
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Build example site (dogfood end-to-end)
+        run: pnpm build:example

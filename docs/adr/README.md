@@ -25,3 +25,4 @@ the system is shaped this way — not just _what_ it does.
 | 0008 | [Config validation with valibot](0008-config-validation.md)                     | Accepted |
 | 0009 | [Dev server: watch + WebSocket, no bundler](0009-dev-server.md)                 | Accepted |
 | 0010 | [Typed frontmatter + theme slots](0010-frontmatter-and-slots.md)                | Accepted |
+| 0011 | [Quality net: Vitest + GitHub Actions + Changesets](0011-quality-net.md)        | Accepted |

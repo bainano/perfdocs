@@ -19,16 +19,20 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "audit-deps": "node scripts/audit-deps.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "clean": "node scripts/clean.mjs"
   },
   "devDependencies": {
+    "@changesets/cli": "^2",
     "@eslint/js": "^9",
     "@types/node": "^22",
     "eslint": "^9",
     "prettier": "^3",
     "typescript": "^5",
-    "typescript-eslint": "^8"
+    "typescript-eslint": "^8",
+    "vitest": "^2"
   }
 }

@@ -4,3 +4,7 @@ packages:
   # The tool's own documentation site is built by PerfDocs itself (dogfooding).
   # It is added as a workspace member once the engine is feature-complete.
   # - "docs-site"
+# Deps allowed to run postinstall build scripts. esbuild (used by Vitest) needs its
+# platform binary finalized; everything else stays build-script-free for supply-chain hygiene.
+onlyBuiltDependencies:
+  - esbuild
