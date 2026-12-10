@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { resolveConfig } from './config.ts';
 import { renderMarkdown, extractTitle, slugify, splitFrontmatter } from './markdown.ts';
 import { composeCss, buildToc } from './render.ts';
+import { parseFrontmatter } from './frontmatter.ts';
 import { HookRegistry } from './hooks.ts';
 import type {
   PageMeta,
@@ -16,7 +17,22 @@ import type {
   ThemeModule,
   NavItem,
   LocaleConfig,
+  Frontmatter,
 } from './types.ts';
+
+/** Standard named slots a theme may render; plugins fill them via `slot:fill`. */
+export const STANDARD_SLOTS = [
+  'header:start',
+  'header:end',
+  'sidebar:start',
+  'sidebar:end',
+  'content:start',
+  'content:end',
+  'footer:start',
+  'footer:end',
+  'body:start',
+  'body:end',
+] as const;
 
 export interface BuildOptions {
   root: string;
@@ -40,7 +56,7 @@ interface Stub {
   abs: string;
   srcPath: string;
   body: string;
-  frontmatter: Record<string, unknown>;
+  fm: Frontmatter;
   /** Full public route, locale segment included (e.g. `/zh/guide/x`). */
   route: string;
   /** Route with the locale segment stripped, for in-locale ordering/active state. */
@@ -91,23 +107,25 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
   const stubs: Stub[] = [];
   for (const abs of files) {
     const raw = await readFile(abs, 'utf8');
-    const { data: frontmatter, body } = splitFrontmatter(raw);
+    const { data: rawFm, body } = splitFrontmatter(raw);
+    const srcPath = path.relative(opts.root, abs).replace(/\\/g, '/');
+    const fm = parseFrontmatter(rawFm, srcPath);
+    if (fm.draft) {
+      if (opts.verbose) console.log(`  ⤬ ${routeFor(abs, srcAbs)} (draft)`);
+      continue;
+    }
     const route = routeFor(abs, srcAbs);
     const { locale, scopeRoute } = resolveLocale(route, config.i18n);
     stubs.push({
       abs,
-      srcPath: path.relative(opts.root, abs).replace(/\\/g, '/'),
+      srcPath,
       body,
-      frontmatter,
+      fm,
       route,
       scopeRoute,
       locale,
-      label:
-        str(frontmatter['sidebarTitle']) ??
-        str(frontmatter['title']) ??
-        deriveTitle(body) ??
-        titleFromRoute(scopeRoute),
-      order: typeof frontmatter['order'] === 'number' ? frontmatter['order'] : undefined,
+      label: fm.sidebarTitle ?? fm.title ?? deriveTitle(body) ?? titleFromRoute(scopeRoute),
+      order: typeof fm.order === 'number' ? fm.order : undefined,
     });
   }
 
@@ -125,7 +143,7 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
       title: s.scopeRoute === '/' ? s.label || config.site.title : s.label,
       raw: s.body,
       html: '',
-      frontmatter: s.frontmatter,
+      frontmatter: s.fm,
     };
 
     let currentRaw = s.body;
@@ -146,7 +164,16 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
     const head = (await hooks.run('html:head', { page })) as string;
     const bodyPrepend = (await hooks.run('body:prepend', { page })) as string;
     const pluginAttrs = (await hooks.run('html:attrs', { page })) as Record<string, string>;
+
+    // Per-page layout override (theme prefers htmlAttrs["data-layout"] when present).
+    if (s.fm.layout) pluginAttrs['data-layout'] = s.fm.layout;
     const htmlAttrs = { lang: s.locale, ...pluginAttrs };
+
+    // Resolve standard theme slots for this page (plugins contribute via `slot:fill`).
+    const slots: Record<string, string> = {};
+    for (const name of STANDARD_SLOTS) {
+      slots[name] = (await hooks.run('slot:fill', { page, slot: name })) as string;
+    }
 
     const t = makeT(config.i18n, s.locale);
     const ctx = {
@@ -157,6 +184,7 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
       htmlAttrs,
       bodyPrepend,
       nav: navByLocale.get(s.locale) ?? [],
+      slots,
       title: page.title === config.site.title ? page.title : `${page.title} · ${config.site.title}`,
       toc: buildToc(page.html),
       urls: { home: config.site.base, current: withBase(config.site.base, s.route) },
@@ -284,10 +312,6 @@ function routeFor(abs: string, srcAbs: string): string {
 function deriveTitle(md: string): string | undefined {
   const m = /^#\s+(.+?)\s*$/m.exec(md);
   return m?.[1]?.replace(/[:][a-z0-9_+-]+[:]/gi, '').trim() || undefined;
-}
-
-function str(v: unknown): string | undefined {
-  return typeof v === 'string' && v ? v : undefined;
 }
 
 function titleFromRoute(route: string): string {

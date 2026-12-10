@@ -69,6 +69,21 @@ function sitemap(): Plugin {
   };
 }
 
+// 5) `slot:fill` — inject markup into named theme regions without editing the theme.
+function widgets(): Plugin {
+  return {
+    name: 'demo:widgets',
+    setup({ hooks }) {
+      hooks.on('slot:fill', ({ slot, page }) => {
+        if (slot === 'header:start') return '<a class="pd-skip" href="#main">Skip to content</a>';
+        if (slot === 'content:end')
+          return `<div class="pd-helpful">Was this page helpful? <em>${page.title}</em></div>`;
+        return; // void → contribute nothing to this slot
+      });
+    },
+  };
+}
+
 export default defineConfig({
   site: {
     title: 'Authoring Plugins',
@@ -79,5 +94,5 @@ export default defineConfig({
   user: {
     editBase: 'https://github.com/bainano/perfdocs/edit/main/examples/plugin-authoring',
   },
-  plugins: [mdx(), readingTime(), editLink(), metaTags(), sitemap()],
+  plugins: [mdx(), readingTime(), editLink(), metaTags(), sitemap(), widgets()],
 });

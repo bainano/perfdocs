@@ -90,4 +90,5 @@ const HOOK_MODE = {
   'html:head': 'collect',
   'html:attrs': 'merge',
   'body:prepend': 'collect',
+  'slot:fill': 'collect',
 } as const satisfies Record<keyof HookMap, HookMap[keyof HookMap]['mode']>;

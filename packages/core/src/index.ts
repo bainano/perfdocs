@@ -6,10 +6,12 @@
  * public contract stays small and stable.
  */
 export { build } from './build.ts';
+export { STANDARD_SLOTS } from './build.ts';
 export type { BuildOptions, BuildResult } from './build.ts';
 
 export { resolveConfig, mergeConfig, normalizeBase, defineConfig } from './config.ts';
 export { assertValidConfig, ConfigValidationError, configSchema } from './schema.ts';
+export { parseFrontmatter, frontmatterSchema, FrontmatterError } from './frontmatter.ts';
 export {
   renderMarkdown,
   extractTitle,
@@ -31,6 +33,7 @@ export type {
   MarkdownConfig,
   BuildConfig,
   LocaleConfig,
+  Frontmatter,
   PageMeta,
   PluginContext,
   HookMap,

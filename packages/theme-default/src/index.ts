@@ -9,10 +9,15 @@ export const theme: ThemeModule = {
   name: 'default',
   css: () => CSS,
   render(ctx: RenderContext): string {
-    const attrs = { ...ctx.htmlAttrs, 'data-layout': ctx.config.theme.layout ?? 'docs' };
+    // Default layout, then ctx.htmlAttrs may override (e.g. per-page `layout:` frontmatter).
+    const attrs = { 'data-layout': ctx.config.theme.layout ?? 'docs', ...ctx.htmlAttrs };
     const attrStr = Object.entries(attrs)
       .map(([k, v]) => `${k}="${escapeAttr(v)}"`)
       .join(' ');
+    const desc =
+      (ctx.page.frontmatter?.['description'] as string | undefined) ??
+      ctx.config.site.description ??
+      '';
 
     const t = ctx.i18n?.t ?? ((_key: string, fb: string) => fb);
     const sidebar = renderSidebar(ctx, t);
@@ -22,37 +27,51 @@ export const theme: ThemeModule = {
       .join('');
 
     const title = ctx.config.site.title;
-    const footer = ctx.config.site.footer
-      ? `<div class="pd-footer">${ctx.config.site.footer}</div>`
-      : `<div class="pd-footer">Built with <a href="https://github.com/your-org/perfdocs">PerfDocs</a></div>`;
+    const s = ctx.slots ?? {};
+    const footerInner = ctx.config.site.footer
+      ? ctx.config.site.footer
+      : `Built with <a href="https://github.com/bainano/perfdocs">PerfDocs</a>`;
+    const footer = `<footer class="pd-footer">${s['footer:start'] ?? ''}${footerInner}${s['footer:end'] ?? ''}</footer>`;
 
     return `<!doctype html>
 <html ${attrStr}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="${escapeAttr(ctx.config.site.description ?? '')}">
+<meta name="description" content="${escapeAttr(desc)}">
 <link rel="canonical" href="${escapeAttr(ctx.urls.current)}">
 <title>${escapeHtml(ctx.title)}</title>
 <style>${ctx.css}</style>
 ${ctx.head}
 </head>
 <body>
+${s['body:start'] ?? ''}
 ${ctx.bodyPrepend}
 <header class="pd-header">
+  ${s['header:start'] ?? ''}
   <a class="pd-brand" href="${escapeAttr(ctx.urls.home)}"><span class="dot"></span>${escapeHtml(title)}</a>
   <nav class="pd-nav">${topNav}</nav>
   <button class="pd-scheme-toggle" id="pd-scheme-toggle" aria-label="${escapeAttr(t('toggleScheme', 'Toggle color scheme'))}">◐</button>
+  ${s['header:end'] ?? ''}
 </header>
 <div class="pd-shell">
-  <aside class="pd-sidebar">${sidebar}</aside>
+  <aside class="pd-sidebar">
+    ${s['sidebar:start'] ?? ''}
+    ${sidebar}
+    ${s['sidebar:end'] ?? ''}
+  </aside>
   <main class="pd-main">
-    <article class="pd-content">${ctx.page.html}</article>
+    <article class="pd-content">
+      ${s['content:start'] ?? ''}
+      ${ctx.page.html}
+      ${s['content:end'] ?? ''}
+    </article>
   </main>
   ${toc}
 </div>
 ${footer}
 <script>${SCHEME_SCRIPT}</script>
+${s['body:end'] ?? ''}
 </body>
 </html>
 `;

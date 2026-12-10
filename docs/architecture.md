@@ -20,16 +20,17 @@ PerfDocs separates the three things that change independently:
 load+resolve config  (defaults → optional valibot validation)
    └─► instantiate plugins (config.plugins + CLI dev plugin; each registers hooks)
         └─► emit build:start
-             └─► phase A: discover → split frontmatter → route/locale/title/order per file
+             └─► phase A: discover → split+validate frontmatter (skip `draft`) → route/locale/title/order
                   └─► derive per-locale navigation (auto | frontmatter | config)
              └─► phase B: for each page:
                   waterfall  markdown:transform   (raw md)
-                  waterfall  markdown:render       (plugin may fully replace the renderer)
+                  waterfall  markdown:render        (plugin may fully replace the renderer)
                      └─► fallback: built-in marked render
-                  waterfall  html:transform        (body)
-                  collect    html:head             (head snippets)
+                  waterfall  html:transform         (body)
+                  collect    html:head              (head snippets)
                   collect    body:prepend
-                  merge      html:attrs            (<html> attributes)
+                  merge      html:attrs             (<html> attributes; per-page layout)
+                  collect    slot:fill × STANDARD_SLOTS → RenderContext.slots
                   └─► theme.render(RenderContext) → full document
                        └─► write outDir/<route>/index.html
              └─► emit build:end  (side effects: sitemap.xml, RSS, search index…)

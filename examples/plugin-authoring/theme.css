@@ -13,3 +13,26 @@
 .pd-edit a {
   color: var(--pd-text-soft);
 }
+
+/* Slot-injected widgets (header:start skip link, content:end feedback). */
+.pd-skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--pd-brand);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 0 0 8px 0;
+}
+.pd-skip:focus {
+  left: 0;
+  z-index: 100;
+}
+.pd-helpful {
+  margin-top: 36px;
+  padding: 14px 16px;
+  border-radius: var(--pd-radius);
+  background: var(--pd-brand-soft);
+  color: var(--pd-text);
+  font-size: 14px;
+}

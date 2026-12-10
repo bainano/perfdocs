@@ -24,3 +24,4 @@ the system is shaped this way — not just _what_ it does.
 | 0007 | [Content pipeline is a plugin (remark/rehype)](0007-content-pipeline-plugin.md) | Accepted |
 | 0008 | [Config validation with valibot](0008-config-validation.md)                     | Accepted |
 | 0009 | [Dev server: watch + WebSocket, no bundler](0009-dev-server.md)                 | Accepted |
+| 0010 | [Typed frontmatter + theme slots](0010-frontmatter-and-slots.md)                | Accepted |

@@ -15,6 +15,7 @@ export type {
   MarkdownConfig,
   BuildConfig,
   LocaleConfig,
+  Frontmatter,
   PageMeta,
   PluginContext,
   HookMap,

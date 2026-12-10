@@ -122,6 +122,30 @@ export interface LocaleConfig {
 }
 
 // ---------------------------------------------------------------------------
+// Frontmatter (per-page metadata; validated at build time — Stage 3.1)
+// ---------------------------------------------------------------------------
+
+/**
+ * Structured page metadata read from the `--- … ---` block. Unknown keys are preserved
+ * (so authors can attach custom data plugins read), but the known keys are type-checked.
+ */
+export interface Frontmatter {
+  title?: string;
+  sidebarTitle?: string;
+  description?: string;
+  /** Sort weight for `navFrom: 'frontmatter'` (lower first). */
+  order?: number;
+  /** When true, the page is skipped entirely (not rendered/written). */
+  draft?: boolean;
+  /** Per-page layout override. */
+  layout?: LayoutName;
+  tags?: string[];
+  image?: string;
+  /** Author-defined extras survive round-trip to plugins. */
+  [key: string]: unknown;
+}
+
+// ---------------------------------------------------------------------------
 // Plugin / hook system (the extension surface)
 // ---------------------------------------------------------------------------
 
@@ -208,6 +232,17 @@ export interface HookMap {
     result: string | void;
     mode: 'collect';
   };
+  /**
+   * Fill a named theme slot (Stage 3.2). The engine resolves a fixed set of standard slot
+   * names per page and exposes them on `RenderContext.slots`; plugins contribute markup by
+   * returning for the slot(s) they care about (return `void` to skip). Themes render slots at
+   * well-known positions, so custom chrome (widgets, skip-links, banners) needs no theme edits.
+   */
+  'slot:fill': {
+    payload: { page: PageMeta; slot: string };
+    result: string | void;
+    mode: 'collect';
+  };
 }
 
 /** The composition strategy for a hook. */
@@ -290,6 +325,8 @@ export interface RenderContext {
   bodyPrepend: string;
   /** Derived navigation (site nav or file tree). */
   nav: NavItem[];
+  /** Resolved theme slots (name → markup), populated by plugins via the `slot:fill` hook. */
+  slots: Record<string, string>;
   /** Current page <title> (with site suffix already applied). */
   title: string;
   /** In-page table of contents (h2/h3). */

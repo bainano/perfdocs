@@ -109,7 +109,7 @@ package is independently versioned and publishable.
 
 - **Stage 1 — Foundations** ✅: governance, core pipeline, default theme, CLI, example, ADRs, pushed to GitHub.
 - **Stage 2 — Engine** 🔶 (mostly done): `markdown:render` pluggable renderer + `@perfdocs/plugin-mdx` (remark/rehype, GFM, containers) ✅; `@perfdocs/types` shard ✅; nav ordering (auto/frontmatter/config) ✅; i18n scaffold ✅; live-reload dev server (hand-rolled WS) ✅; `themeModule` + `build:end` hooks ✅; **valibot config validation** in progress.
-- **Stage 3 — Extension**: theme slots, content collections, plugin-`ws`/search scaffolding, example gallery, extract compiled CLI bin.
+- **Stage 3 — Extension** 🔶 (in progress): typed frontmatter / content collections + `slot:fill` theme regions ✅; theme gallery (packaged `@perfdocs/theme-*`), compiled CLI bin, dependency-direction audit — next.
 - **Stage 4 — Features**: local full-text search, tabs, diagrams, RSS, analytics, externalized assets/CSP.
 - **Stage 5 — Authoring DX**: `create-perfect-docs`, CLI polish.
 - **Stage 6 — Quality & release**: Vitest + Playwright, GitHub Actions, Changesets, dogfooded docs site.

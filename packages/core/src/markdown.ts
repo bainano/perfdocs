@@ -81,8 +81,34 @@ export function splitFrontmatter(raw: string): { data: Record<string, unknown>; 
     const kv = /^([A-Za-z0-9_-]+)\s*:\s*(.*)$/.exec(line.trim());
     if (!kv) continue;
     const key = kv[1]!;
-    const value = (kv[2] ?? '').trim().replace(/^['"]|['"]$/g, '');
-    data[key] = value;
+    data[key] = parseScalar(kv[2] ?? '');
   }
   return { data, body: raw.slice(match[0].length) };
+}
+
+/**
+ * Coerce a YAML-ish scalar: booleans, numbers, `[a, b]` inline arrays, and quotes-stripped
+ * strings. Unknown/blank values stay as trimmed strings. This makes typed frontmatter
+ * (`order: 2`, `draft: true`, `tags: [a, b]`) validate against the real types instead of
+ * every value being the string `"2"` / `"true"`.
+ */
+export function parseScalar(raw: string): unknown {
+  const v = raw.trim();
+  if (v === '') return '';
+  if (/^(true|yes)$/i.test(v)) return true;
+  if (/^(false|no)$/i.test(v)) return false;
+  if (/^-?\d+$/.test(v)) return Number(v);
+  if (/^-?\d*\.\d+$/.test(v)) return Number(v);
+  // Inline array: [a, b, "c"]
+  const arr = /^\[(.*)\]$/.exec(v);
+  if (arr) {
+    const inner = (arr[1] ?? '').trim();
+    if (inner === '') return [];
+    return inner.split(',').map((part) => parseScalar(part));
+  }
+  // Single/double quoted string → strip quotes verbatim.
+  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+    return v.slice(1, -1);
+  }
+  return v;
 }
