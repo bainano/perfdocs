@@ -16,7 +16,11 @@ const theme: ThemeModule = {
       .join(' ');
     return [
       `<html ${attrs}>`,
-      `<head><title>${ctx.title}</title>${ctx.head}${ctx.css ? `<style>${ctx.css}</style>` : ''}</head>`,
+      `<head><title>${ctx.title}</title>${ctx.head}${
+        ctx.assets?.cssHref
+          ? `<link rel="stylesheet" href="${ctx.assets.cssHref}">`
+          : `<style>${ctx.css}</style>`
+      }</head>`,
       `<body>${ctx.bodyPrepend}`,
       `<!--slot:content:start-->${ctx.slots['content:start'] ?? ''}`,
       `<main>${ctx.page.html}</main>`,
@@ -104,5 +108,32 @@ describe('build — end-to-end output contract', () => {
     // frontmatter nav ordering: Alpha (1) before Bravo (9).
     const nav = /<nav>([^<]*)<\/nav>/.exec(home)?.[1] ?? '';
     expect(nav.indexOf('Alpha')).toBeLessThan(nav.indexOf('Bravo'));
+  });
+});
+
+describe('build — asset externalization + CSP (ADR-0012)', () => {
+  it('writes assets/perfdocs.css, links it, and emits the CSP meta', async () => {
+    const result = await build({
+      root,
+      theme,
+      inline: {
+        site: { title: 'Fixture', base: '/' },
+        build: { inlineAssets: false, csp: "default-src 'self'; style-src 'self'" },
+      },
+    });
+
+    // Stylesheet is a real file, and the page links it rather than inlining.
+    expect(existsSync(path.join(result.outDir, 'assets', 'perfdocs.css'))).toBe(true);
+    const home = await readFile(path.join(result.outDir, 'index.html'), 'utf8');
+    expect(home).toContain('<link rel="stylesheet" href="/assets/perfdocs.css">');
+    expect(home).not.toContain('--pd-test:1'); // css no longer inlined
+    expect(home).toContain('Content-Security-Policy');
+  });
+
+  it('keeps default behavior inline when inlineAssets is not set', async () => {
+    const result = await build({ root, theme, inline: { site: { title: 'Fixture' } } });
+    const home = await readFile(path.join(result.outDir, 'index.html'), 'utf8');
+    expect(home).toContain('--pd-test:1'); // css inlined by default
+    expect(home).not.toContain('<link rel="stylesheet"'); // and not linked
   });
 });

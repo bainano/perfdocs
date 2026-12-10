@@ -73,6 +73,8 @@ export function mergeConfig(
       outDir: user.build?.outDir ?? d.build.outDir,
       extensions: user.build?.extensions ?? [...d.build.extensions],
       prettyUrls: user.build?.prettyUrls ?? d.build.prettyUrls,
+      inlineAssets: user.build?.inlineAssets ?? true,
+      csp: user.build?.csp,
     },
     i18n: user.i18n,
     plugins: user.plugins ?? [],

@@ -42,6 +42,7 @@ export const DEFAULT_CONFIG: Omit<ResolvedConfig, 'configPath'> = {
     outDir: 'dist',
     extensions: ['.md'],
     prettyUrls: true,
+    inlineAssets: true,
   },
   plugins: [],
   user: {},

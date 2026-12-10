@@ -1,0 +1,25 @@
+{
+  "name": "@perfdocs/plugin-rss",
+  "version": "0.0.0",
+  "type": "module",
+  "description": "PerfDocs plugin: generate an RSS 2.0 feed (feed.xml) from the built content collection via the build:end hook. Optional frontmatter filter so only real articles ship.",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@perfdocs/types": "workspace:*"
+  }
+}

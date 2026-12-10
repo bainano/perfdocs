@@ -56,6 +56,8 @@ export const configSchema = v.strictObject({
       outDir: v.optional(v.string()),
       extensions: v.optional(v.array(v.string())),
       prettyUrls: v.optional(v.boolean()),
+      inlineAssets: v.optional(v.boolean()),
+      csp: v.optional(v.string()),
     }),
   ),
   i18n: v.optional(

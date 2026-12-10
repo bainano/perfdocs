@@ -1,0 +1,25 @@
+{
+  "name": "@perfdocs/plugin-tabs",
+  "version": "0.0.0",
+  "type": "module",
+  "description": "PerfDocs plugin: interactive tab groups from `:::tabs` / `:::tab Label` blocks. Proves a content directive can live entirely out-of-tree via markdown:transform + a slot-injected client.",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@perfdocs/core": "workspace:*"
+  }
+}

@@ -136,6 +136,20 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
   const outAbs = path.resolve(opts.root, config.build.outDir);
   const pages: PageMeta[] = [];
 
+  // Asset externalization + CSP (ADR-0012). By default CSS is inlined (portable, zero-request).
+  // `inlineAssets:false` writes it once to `assets/perfdocs.css` and themes link it instead —
+  // the precondition for a CSP without `style-src 'unsafe-inline'`.
+  let assets: { cssHref?: string } | undefined;
+  if (!config.build.inlineAssets) {
+    const cssDir = path.join(outAbs, 'assets');
+    await mkdir(cssDir, { recursive: true });
+    await writeFile(path.join(cssDir, 'perfdocs.css'), css, 'utf8');
+    assets = { cssHref: `${config.site.base}assets/perfdocs.css` };
+  }
+  const cspMeta = config.build.csp
+    ? `<meta http-equiv="Content-Security-Policy" content="${config.build.csp.replace(/"/g, '&quot;')}">`
+    : '';
+
   for (const s of stubs) {
     const page: PageMeta = {
       srcPath: s.srcPath,
@@ -180,7 +194,8 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
       page,
       config,
       css,
-      head,
+      assets,
+      head: cspMeta + head,
       htmlAttrs,
       bodyPrepend,
       nav: navByLocale.get(s.locale) ?? [],

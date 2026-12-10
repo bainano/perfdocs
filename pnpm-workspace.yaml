@@ -1,10 +1,14 @@
+# Workspace member globs. The tool's own docs site is added once it is dogfood-ready.
 packages:
   - 'packages/*'
   - 'examples/*'
-  # The tool's own documentation site is built by PerfDocs itself (dogfooding).
-  # It is added as a workspace member once the engine is feature-complete.
   # - "docs-site"
-# Deps allowed to run postinstall build scripts. esbuild (used by Vitest) needs its
-# platform binary finalized; everything else stays build-script-free for supply-chain hygiene.
+
+  # Dependencies permitted to run postinstall build scripts. esbuild (pulled in by Vitest) needs
+  # its platform binary finalized; everything else stays build-script-free for supply-chain hygiene.
+  # Declaring it here (rather than an interactive `pnpm approve-builds`) keeps installs reproducible
+  # and CI-clean.
+allowBuilds:
+  esbuild: set this to true or false
 onlyBuiltDependencies:
   - esbuild

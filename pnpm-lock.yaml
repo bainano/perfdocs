@@ -66,6 +66,36 @@ importers:
         specifier: workspace:*
         version: link:../../packages/theme-minimal
 
+  examples/first-party:
+    dependencies:
+      '@perfdocs/cli':
+        specifier: workspace:*
+        version: link:../../packages/cli
+      '@perfdocs/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@perfdocs/plugin-analytics':
+        specifier: workspace:*
+        version: link:../../packages/plugin-analytics
+      '@perfdocs/plugin-mdx':
+        specifier: workspace:*
+        version: link:../../packages/plugin-mdx
+      '@perfdocs/plugin-rss':
+        specifier: workspace:*
+        version: link:../../packages/plugin-rss
+      '@perfdocs/plugin-search':
+        specifier: workspace:*
+        version: link:../../packages/plugin-search
+      '@perfdocs/plugin-seo':
+        specifier: workspace:*
+        version: link:../../packages/plugin-seo
+      '@perfdocs/plugin-tabs':
+        specifier: workspace:*
+        version: link:../../packages/plugin-tabs
+      '@perfdocs/theme-default':
+        specifier: workspace:*
+        version: link:../../packages/theme-default
+
   examples/plugin-authoring:
     dependencies:
       '@perfdocs/cli':
@@ -101,6 +131,12 @@ importers:
       valibot:
         specifier: ^1
         version: 1.6.0(typescript@5.9.3)
+
+  packages/plugin-analytics:
+    dependencies:
+      '@perfdocs/types':
+        specifier: workspace:*
+        version: link:../types
 
   packages/plugin-mdx:
     dependencies:
@@ -141,6 +177,30 @@ importers:
       '@types/mdast':
         specifier: ^4
         version: 4.0.4
+
+  packages/plugin-rss:
+    dependencies:
+      '@perfdocs/types':
+        specifier: workspace:*
+        version: link:../types
+
+  packages/plugin-search:
+    dependencies:
+      '@perfdocs/types':
+        specifier: workspace:*
+        version: link:../types
+
+  packages/plugin-seo:
+    dependencies:
+      '@perfdocs/types':
+        specifier: workspace:*
+        version: link:../types
+
+  packages/plugin-tabs:
+    dependencies:
+      '@perfdocs/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/theme-default:
     dependencies:

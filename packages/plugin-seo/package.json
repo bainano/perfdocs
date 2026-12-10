@@ -1,0 +1,25 @@
+{
+  "name": "@perfdocs/plugin-seo",
+  "version": "0.0.0",
+  "type": "module",
+  "description": "PerfDocs plugin: SEO meta tags (description, Open Graph, Twitter cards, canonical) plus sitemap.xml and robots.txt generation — all via html:head + build:end hooks, zero core edits.",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@perfdocs/types": "workspace:*"
+  }
+}

@@ -104,6 +104,18 @@ export interface BuildConfig {
   extensions?: string[];
   /** Emit pretty URLs (`/guide/x/index.html`) instead of `/guide/x.html`. */
   prettyUrls?: boolean;
+  /**
+   * Inline the composed stylesheet into each page's `<style>` (default `true`, zero-request
+   * portable output). Set `false` to externalize it to `assets/perfdocs.css` and link it instead —
+   * the prerequisite for a strict CSP that omits `style-src 'unsafe-inline'`.
+   */
+  inlineAssets?: boolean;
+  /**
+   * When set, emitted as a `<meta http-equiv="Content-Security-Policy">` in every page. Intended
+   * to be paired with `inlineAssets: false`. The theme's tiny scheme script and plugin snippets
+   * are inline, so a fully strict CSP also needs them externalized — see ADR-0012.
+   */
+  csp?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -291,7 +303,7 @@ export interface ResolvedConfig {
   site: Required<Pick<SiteConfig, 'title' | 'base' | 'navFrom'>> & SiteConfig;
   theme: ThemeConfig;
   markdown: Required<Omit<MarkdownConfig, 'options'>> & Pick<MarkdownConfig, 'options'>;
-  build: Required<BuildConfig>;
+  build: Required<Omit<BuildConfig, 'csp'>> & { csp?: string };
   i18n?: LocaleConfig;
   plugins: Plugin[];
   themeModule?: ThemeModule;
@@ -317,6 +329,12 @@ export interface RenderContext {
   config: ResolvedConfig;
   /** Fully composed CSS (theme base + user CSS + token overrides), ready to inline. */
   css: string;
+  /**
+   * Externalized asset URLs. Present when `config.build.inlineAssets === false`: `cssHref` is the
+   * base-prefixed path to the emitted stylesheet, which themes SHOULD link instead of inlining
+   * `<style>`. Themes must fall back to inlining `ctx.css` when `cssHref` is absent.
+   */
+  assets?: { cssHref?: string };
   /** Collected <head> snippets from plugins. */
   head: string;
   /** Merged <html> attributes from plugins + engine. */

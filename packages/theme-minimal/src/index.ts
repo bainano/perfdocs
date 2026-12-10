@@ -55,7 +55,7 @@ export const themeMinimal: ThemeModule = {
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(ctx.title)}</title>
-<style>${ctx.css}</style>${ctx.head}
+${ctx.assets?.cssHref ? `<link rel="stylesheet" href="${esc(ctx.assets.cssHref)}">` : `<style>${ctx.css}</style>`}${ctx.head}
 </head>
 <body>
   ${s['body:start'] ?? ''}

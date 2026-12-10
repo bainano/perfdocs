@@ -84,17 +84,22 @@ packages/
   theme-default/   # swappable, token-driven default theme (an ordinary ThemeModule)
   theme-minimal/   # a second, packaged theme — proves themes are publishable shards (Stage 3)
   plugin-mdx/      # unified/remark/rehype content pipeline, delivered as a plugin
+  plugin-seo/      # canonical + Open Graph + Twitter, sitemap.xml, robots.txt (build:end)
+  plugin-rss/      # RSS 2.0 feed.xml from the content collection (build:end)
+  plugin-search/   # dependency-free local full-text search: static index + slot-injected UI
+  plugin-tabs/     # :::tabs / :::tab groups → accessible interactive tabs (markdown:transform)
+  plugin-analytics/# non-blocking analytics snippet via the body:end slot
   cli/             # dev / build / preview commands, live-reload server
-  plugin-*/        # (Stage 4+) more first-party plugins
 examples/
   basic/           # tokens + user-CSS + plugins; i18n scaffold; typed frontmatter; draft skip
   custom-theme/    # consumes @perfdocs/theme-minimal via config (no core edits)
-  plugin-authoring/ # every hook exercised, incl. theme slots + build:end sitemap emission
+  plugin-authoring/# every hook exercised, incl. theme slots + build:end sitemap emission
+  first-party/     # the full plugin suite wired together + asset externalization + CSP
 docs/
-  adr/             # Architecture Decision Records (the "why") — 0001…0009
+  adr/             # Architecture Decision Records (the "why") — 0001…0012
   architecture.md  # the map of the system
-scripts/           # repo tooling
-````
+scripts/           # repo tooling (clean, audit-deps)
+```
 
 The **shard map and rationale** are in [ADR-0003](docs/adr/0003-monorepo-sharding.md). Each
 package is independently versioned and publishable.
@@ -111,7 +116,7 @@ package is independently versioned and publishable.
 - **Stage 1 — Foundations** ✅: governance, core pipeline, default theme, CLI, example, ADRs, pushed to GitHub.
 - **Stage 2 — Engine** ✅: `markdown:render` pluggable renderer + `@perfdocs/plugin-mdx` (remark/rehype, GFM, containers); `@perfdocs/types` shard; nav ordering (auto/frontmatter/config); i18n scaffold; live-reload dev server (hand-rolled WS); `themeModule` + `build:end` hooks; valibot config validation.
 - **Stage 3 — Extension** ✅: typed frontmatter / content collections (`draft` skip, per-page layout) + `slot:fill` theme regions + `@perfdocs/theme-minimal` packaged theme + dependency-direction audit (`pnpm audit-deps`) shipped.
-- **Stage 4 — Features**: local full-text search, tabs, diagrams, RSS, analytics, asset externalization + CSP.
+- **Stage 4 — Features** ✅: five first-party plugins (`plugin-seo`, `plugin-rss`, `plugin-search`, `plugin-tabs`, `plugin-analytics`) + **asset externalization & CSP** (`build.inlineAssets`, `build.csp`) — all via hooks, zero core edits; each covered by Vitest fixtures and wired into the `examples/first-party` site. Diagrams (mermaid) deferred to a dependency review.
 - **Stage 5 — Authoring DX**: `create-perfect-docs`, CLI polish.
 - **Stage 6 — Quality & release** 🔶 (started): **Vitest fixture suite + GitHub Actions CI (lint/typecheck/test/build/audit, Node 22+24) + Changesets** ✅; still ahead: compiled/publishable CLI bin, Playwright e2e, dogfooded docs site.
 
@@ -119,3 +124,4 @@ package is independently versioned and publishable.
 
 [MIT](LICENSE). PerfDocs is free to use, modify and redistribute; attribution is the only
 condition. PRs welcome — read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+````

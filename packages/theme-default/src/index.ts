@@ -41,7 +41,7 @@ export const theme: ThemeModule = {
 <meta name="description" content="${escapeAttr(desc)}">
 <link rel="canonical" href="${escapeAttr(ctx.urls.current)}">
 <title>${escapeHtml(ctx.title)}</title>
-<style>${ctx.css}</style>
+${ctx.assets?.cssHref ? `<link rel="stylesheet" href="${escapeAttr(ctx.assets.cssHref)}">` : `<style>${ctx.css}</style>`}
 ${ctx.head}
 </head>
 <body>
