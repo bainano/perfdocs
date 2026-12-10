@@ -2,7 +2,8 @@
 packages:
   - 'packages/*'
   - 'examples/*'
-  # - "docs-site"
+  # PerfDocs' own website, built by PerfDocs itself (dogfooding). Deployed to GitHub Pages.
+  - 'docs-site'
 
 # esbuild (pulled in by Vitest) ships its platform binary through an optional dependency, so its
 # postinstall build script is unnecessary. We explicitly acknowledge skipping it.
