@@ -1,0 +1,56 @@
+name: Bug report
+description: Report something that doesn't work as documented.
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug. PerfDocs is a zero-config-by-default tool, so
+        please include the exact repro.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+      placeholder: Build fails / wrong output / …
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: The `perfdocs.config.*` and the smallest `docs/` that triggers it.
+      render: ts
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `perfdocs version`, plus your Node and pnpm versions.
+      placeholder: perfdocs 0.4.0 · node v24.18.1 · pnpm 11.24.0
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        [
+          core,
+          cli,
+          theming,
+          plugin-mdx,
+          plugin-seo,
+          plugin-rss,
+          plugin-search,
+          plugin-tabs,
+          plugin-analytics,
+          docs,
+        ]
+  - type: checkboxes
+    attributes:
+      label: Contribution
+      options:
+        - label: I'm willing to open a PR for this.
+          required: false

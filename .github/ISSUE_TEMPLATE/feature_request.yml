@@ -1,0 +1,33 @@
+name: Feature request
+description: Propose an enhancement or a new capability/plugin.
+labels: [enhancement, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        PerfDocs grows through plugins and hooks. Frame the request around the extension surface
+        where possible.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / motivation
+      description: What are you trying to do and why is it hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should it work? Config keys, hooks, plugin name, etc.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Which mechanism fits?
+      description: Most features should be a new `@perfdocs/plugin-*`, not a core change.
+      options: [a plugin (hooks), a theme, a core capability, CLI, not sure]

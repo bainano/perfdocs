@@ -3,11 +3,20 @@
 > A lightweight, highly customizable, **extensible** open-source tool for generating
 > professional documentation sites — so you never rebuild docs plumbing for every product.
 
-⚠️ **Status: pre-alpha (Stage 2 — engine hardening).** The sharded monorepo, a fully pluggable
-Markdown→HTML pipeline (`@perfdocs/plugin-mdx` on unified/remark/rehype), token-driven theme with
-config-level theme replacement, the plugin hook system (incl. `build:end`), i18n scaffold, a
-live-reload CLI and three example sites are all runnable today. Search, scaffolding and release
-tooling land in later stages — see [Roadmap](#roadmap).
+<p>
+  <a href="https://github.com/bainano/perfdocs/actions/workflows/ci.yml"><img src="https://github.com/bainano/perfdocs/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://www.nodejs.org"><img src="https://img.shields.io/badge/node-%E2%89%A522.6-brightgreen" alt="Node"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
+  <a href="https://github.com/bainano/perfdocs"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs welcome"></a>
+</p>
+
+⚠️ **Status: pre-1.0 (Stages 1–6 built; first npm release pending).** Everything below is runnable
+and covered by Vitest + CI (Node 22 & 24): the sharded monorepo and a publishable build
+(`tsc -b` → `dist` + `.d.ts`), a fully pluggable Markdown→HTML pipeline
+(`@perfdocs/plugin-mdx`), token-driven themes with config-level replacement, a hook-based plugin
+system, the first-party plugin suite (SEO / RSS / search / tabs / analytics), i18n, a live-reload
+CLI with `init`/`add`/`schema`, strict-CSP asset externalization, an example gallery, and this
+tool's **own dogfooded docs site** (deployed to GitHub Pages). See [Roadmap](#roadmap).
 
 ---
 

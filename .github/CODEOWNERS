@@ -1,0 +1,7 @@
+# Code owners for PerfDocs. Every review request auto-assigns these owners.
+# Keep this in sync with the maintainers list in CONTRIBUTING.md.
+
+* @bainano
+
+# Architecture decisions are governance-sensitive.
+/docs/adr/ @bainano

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/bainano/perfdocs/tree/main/docs
+    about: Read the architecture and ADR knowledge base before opening an issue.
+  - name: Security vulnerability
+    url: https://github.com/bainano/perfdocs/security/advisories/new
+    about: Please report vulnerabilities privately via a security advisory (see SECURITY.md).
