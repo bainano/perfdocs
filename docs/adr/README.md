@@ -27,3 +27,4 @@ the system is shaped this way — not just _what_ it does.
 | 0010 | [Typed frontmatter + theme slots](0010-frontmatter-and-slots.md)                | Accepted |
 | 0011 | [Quality net: Vitest + GitHub Actions + Changesets](0011-quality-net.md)        | Accepted |
 | 0012 | [Asset externalization + CSP](0012-asset-externalization-csp.md)                | Accepted |
+| 0013 | [Authoring DX: init, commands, JSON schema, strict CSP](0013-authoring-dx.md)   | Accepted |

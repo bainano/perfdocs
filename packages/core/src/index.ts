@@ -20,6 +20,7 @@ export {
   splitFrontmatter,
 } from './markdown.ts';
 export { composeCss, buildToc } from './render.ts';
+export { configJsonSchema, configSchemaJson } from './json-schema.ts';
 export { HookRegistry } from './hooks.ts';
 
 export { DEFAULT_CONFIG } from './types.ts';

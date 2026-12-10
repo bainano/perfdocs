@@ -95,8 +95,9 @@ examples/
   custom-theme/    # consumes @perfdocs/theme-minimal via config (no core edits)
   plugin-authoring/# every hook exercised, incl. theme slots + build:end sitemap emission
   first-party/     # the full plugin suite wired together + asset externalization + CSP
+  blog/            # a real blog from content collections (dated posts → RSS/ordering, draft skip)
 docs/
-  adr/             # Architecture Decision Records (the "why") — 0001…0012
+  adr/             # Architecture Decision Records (the "why") — 0001…0013
   architecture.md  # the map of the system
 scripts/           # repo tooling (clean, audit-deps)
 ```
@@ -117,7 +118,7 @@ package is independently versioned and publishable.
 - **Stage 2 — Engine** ✅: `markdown:render` pluggable renderer + `@perfdocs/plugin-mdx` (remark/rehype, GFM, containers); `@perfdocs/types` shard; nav ordering (auto/frontmatter/config); i18n scaffold; live-reload dev server (hand-rolled WS); `themeModule` + `build:end` hooks; valibot config validation.
 - **Stage 3 — Extension** ✅: typed frontmatter / content collections (`draft` skip, per-page layout) + `slot:fill` theme regions + `@perfdocs/theme-minimal` packaged theme + dependency-direction audit (`pnpm audit-deps`) shipped.
 - **Stage 4 — Features** ✅: five first-party plugins (`plugin-seo`, `plugin-rss`, `plugin-search`, `plugin-tabs`, `plugin-analytics`) + **asset externalization & CSP** (`build.inlineAssets`, `build.csp`) — all via hooks, zero core edits; each covered by Vitest fixtures and wired into the `examples/first-party` site. Diagrams (mermaid) deferred to a dependency review.
-- **Stage 5 — Authoring DX**: `create-perfect-docs`, CLI polish.
+- **Stage 5 — Authoring DX** ✅: `perfdocs init` scaffold, `add`/`schema` commands + polished `--help`/version, hand-authored config JSON Schema for editor autocomplete, and **strict CSP via write-time asset extraction** (inline `<style>`/`<script>` → hashed files, `unsafe-inline` eliminated); `examples/blog` regression fixture.
 - **Stage 6 — Quality & release** 🔶 (started): **Vitest fixture suite + GitHub Actions CI (lint/typecheck/test/build/audit, Node 22+24) + Changesets** ✅; still ahead: compiled/publishable CLI bin, Playwright e2e, dogfooded docs site.
 
 ## License

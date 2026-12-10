@@ -11,19 +11,18 @@ import path from 'node:path';
 import process from 'node:process';
 
 import { build } from '@perfdocs/core';
+import { configSchemaJson } from '@perfdocs/core';
 import type { Plugin } from '@perfdocs/core';
 import theme from '@perfdocs/theme-default';
+import { runInit } from './src/init.ts';
+
+const VERSION = '0.4.0';
 
 const argv = process.argv.slice(2);
 const cmd = argv[0] ?? 'help';
 const opts = parseFlags(argv.slice(1));
 
 const root = path.resolve(opts.root ?? process.cwd());
-
-main().catch((err) => {
-  console.error('\n\u2717 perfdocs error:', err instanceof Error ? err.message : err);
-  process.exit(1);
-});
 
 async function main() {
   switch (cmd) {
@@ -65,8 +64,38 @@ async function main() {
     case 'version':
     case '-v':
     case '--version':
-      console.log('perfdocs 0.0.0 (stage-1)');
+      console.log(`perfdocs ${VERSION}`);
       break;
+    case 'init': {
+      const target = positional(argv.slice(1))[0] ?? opts.dir ?? process.cwd();
+      const res = await runInit(target, { force: opts.force === 'true', title: opts.title });
+      console.log(`\n  ✓ scaffolded a PerfDocs site in ${path.resolve(target)}`);
+      for (const f of res.created) console.log(`    + ${f}`);
+      for (const f of res.skipped) console.log(`    · kept existing ${f}`);
+      console.log(
+        `\n  Next:\n    cd ${path.relative(process.cwd(), path.resolve(target)) || '.'}\n    pnpm add -D @perfdocs/cli @perfdocs/core   (or npm i -D)\n    pnpm perfdocs dev\n`,
+      );
+      break;
+    }
+    case 'add': {
+      const name = positional(argv.slice(1))[0];
+      printAddGuide(name);
+      break;
+    }
+    case 'schema': {
+      const json = configSchemaJson();
+      if (opts.stdout === 'true') {
+        console.log(json);
+        break;
+      }
+      const out = opts.out ?? path.join(root, 'perfdocs.schema.json');
+      const { writeFile: wf } = await import('node:fs/promises');
+      await wf(out, json, 'utf8');
+      console.log(
+        `\n  ✓ wrote ${path.relative(process.cwd(), out) || out}\n  Add  "$schema": "./perfdocs.schema.json"  to a JSON config, or open it in your editor.\n`,
+      );
+      break;
+    }
     case 'help':
     default:
       printHelp();
@@ -250,6 +279,73 @@ function startWatch(cb: () => Promise<void>) {
   }
 }
 
+/** Non-flag positional arguments (ignoring --flags and their values). */
+function positional(args: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]!;
+    if (a.startsWith('-')) {
+      const next = args[i + 1];
+      if (next && !next.startsWith('-')) i++; // skip a flag's value
+      continue;
+    }
+    out.push(a);
+  }
+  return out;
+}
+
+const KNOWN_PLUGINS: Record<string, { pkg: string; factory: string; desc: string }> = {
+  mdx: {
+    pkg: '@perfdocs/plugin-mdx',
+    factory: 'mdx',
+    desc: 'remark/rehype content pipeline (GFM, ::: containers).',
+  },
+  seo: {
+    pkg: '@perfdocs/plugin-seo',
+    factory: 'seo',
+    desc: 'canonical/OG/Twitter + sitemap.xml + robots.txt.',
+  },
+  rss: {
+    pkg: '@perfdocs/plugin-rss',
+    factory: 'rss',
+    desc: 'RSS 2.0 feed from dated content collections.',
+  },
+  search: {
+    pkg: '@perfdocs/plugin-search',
+    factory: 'search',
+    desc: 'dependency-free local full-text search.',
+  },
+  tabs: {
+    pkg: '@perfdocs/plugin-tabs',
+    factory: 'tabs',
+    desc: ':::tabs / :::tab interactive tab groups.',
+  },
+  analytics: {
+    pkg: '@perfdocs/plugin-analytics',
+    factory: 'analytics',
+    desc: 'non-blocking analytics snippet.',
+  },
+};
+
+/** Non-destructive: prints the exact wiring for a plugin so authors paste it in. */
+function printAddGuide(name?: string): void {
+  if (!name || !(name in KNOWN_PLUGINS)) {
+    console.log(
+      `\n  perfdocs add <plugin>\n\n  Known plugins:\n${Object.entries(KNOWN_PLUGINS)
+        .map(([k, v]) => `    ${k.padEnd(10)} ${v.desc}`)
+        .join('\n')}\n`,
+    );
+    if (name) console.error(`  ✗ unknown plugin "${name}"\n`);
+    return;
+  }
+  const p = KNOWN_PLUGINS[name]!;
+  console.log(`\n  1) install\n      pnpm add -D ${p.pkg}\n`);
+  console.log(
+    `  2) import in perfdocs.config.ts\n      import { ${p.factory} } from '${p.pkg}';\n`,
+  );
+  console.log(`  3) add to the plugins array\n      plugins: [ ${p.factory}() ]\n`);
+}
+
 function parseFlags(args: string[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (let i = 0; i < args.length; i++) {
@@ -298,20 +394,33 @@ function contentType(f: string): string {
 
 function printHelp() {
   console.log(`
-PerfDocs — lightweight, customizable, extensible docs
+PerfDocs ${VERSION} — lightweight, customizable, extensible docs
 
 Usage: perfdocs <command> [options]
 
 Commands
+  init [dir]         Scaffold a new docs project (config + docs/ + .gitignore)
   build              Build the static site to outDir
   dev | start        Build once, then serve + live-reload on edits
   preview            Serve an already-built outDir
+  add <plugin>       Show how to wire a first-party plugin into your config
+  schema             Write perfdocs.schema.json (editor autocomplete / JSON validation)
   version            Print the version
   help               Show this message
 
 Options
-  --root <dir>       Project root (default: cwd)
+  --root <dir>       Project root for build/dev/preview (default: cwd)
   --config <file>    Path to perfdocs.config.* (default: auto-discover)
-  --port <n>         Port for dev/preview (default: 4173)
+  --port, -p <n>     Port for dev/preview (default: 4173)
+  --title <t>        Site title for \`init\` (default: folder name)
+  --force            \`init\`: overwrite an existing config
+  --out <file>       \`schema\`: output path (default: <root>/perfdocs.schema.json)
+  --stdout           \`schema\`: print to stdout instead of a file
 `);
 }
+
+// Invoked last so every module-level const (e.g. KNOWN_PLUGINS) is initialized before main runs.
+main().catch((err) => {
+  console.error('\n\u2717 perfdocs error:', err instanceof Error ? err.message : err);
+  process.exit(1);
+});

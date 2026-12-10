@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { mkdtemp, mkdir, writeFile, readFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -135,5 +135,46 @@ describe('build — asset externalization + CSP (ADR-0012)', () => {
     const home = await readFile(path.join(result.outDir, 'index.html'), 'utf8');
     expect(home).toContain('--pd-test:1'); // css inlined by default
     expect(home).not.toContain('<link rel="stylesheet"'); // and not linked
+  });
+});
+
+describe('build — strict CSP: inline <style>/<script> extracted (Stage 5.4)', () => {
+  const inlinePlugin: Plugin = {
+    name: 'injects-inline',
+    setup({ hooks }) {
+      hooks.on('html:head', () => '<style>.x{color:red}</style><script>window.__x=1</script>');
+    },
+  };
+
+  it('moves every inline style/script to hashed files and links them', async () => {
+    const result = await build({
+      root,
+      theme,
+      inline: {
+        site: { title: 'Fixture', base: '/' },
+        build: {
+          inlineAssets: false,
+          csp: "default-src 'self'; style-src 'self'; script-src 'self'",
+        },
+        plugins: [inlinePlugin],
+      },
+    });
+    const home = await readFile(path.join(result.outDir, 'index.html'), 'utf8');
+
+    // No inline style/script bodies remain in the document.
+    expect(home).not.toContain('<style>');
+    expect(home).not.toContain('window.__x=1');
+    expect(home).toContain('<link rel="stylesheet"'); // linked instead of inlined
+
+    // The extracted files physically exist with the original bodies.
+    const assetsDir = path.join(result.outDir, 'assets');
+    const assets = await readdir(assetsDir);
+    const cssFiles = assets.filter((a) => a.endsWith('.css'));
+    const jsFiles = assets.filter((a) => a.endsWith('.js'));
+    expect(jsFiles.length).toBeGreaterThan(0);
+    const jsBody = await readFile(path.join(assetsDir, jsFiles[0]!), 'utf8');
+    expect(jsBody).toBe('window.__x=1');
+    // css dir holds the main perfdocs.css plus the extracted plugin style.
+    expect(cssFiles.some((f) => f === 'perfdocs.css')).toBe(true);
   });
 });

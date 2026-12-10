@@ -1,5 +1,6 @@
 import { readdir, mkdir, writeFile, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -139,6 +140,7 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
   // Asset externalization + CSP (ADR-0012). By default CSS is inlined (portable, zero-request).
   // `inlineAssets:false` writes it once to `assets/perfdocs.css` and themes link it instead —
   // the precondition for a CSP without `style-src 'unsafe-inline'`.
+  const assetFiles = new Map<string, string>(); // content-hash → emitted filename (dedupe)
   let assets: { cssHref?: string } | undefined;
   if (!config.build.inlineAssets) {
     const cssDir = path.join(outAbs, 'assets');
@@ -206,7 +208,10 @@ export async function build(opts: BuildOptions): Promise<BuildResult> {
       i18n: { locale: s.locale, t },
     };
 
-    const htmlDoc = activeTheme.render(ctx as never);
+    let htmlDoc = activeTheme.render(ctx as never);
+    if (!config.build.inlineAssets) {
+      htmlDoc = await externalizeInline(htmlDoc, outAbs, config.site.base, assetFiles);
+    }
     await writePage(outAbs, s.route, htmlDoc, config.build.prettyUrls);
     pages.push(page);
 
@@ -337,6 +342,59 @@ function titleFromRoute(route: string): string {
 function withBase(base: string, route: string): string {
   if (route === '/') return base;
   return `${base}${route.replace(/^\//, '')}`;
+}
+
+/**
+ * Write-time asset extraction (ADR-0012, Stage 5.4). When `inlineAssets:false`, every inline
+ * `<style>` block and every inline `<script>` (no `src`) is pulled out into a content-hash-named
+ * file under `assets/` and re-linked. That is what makes a strict CSP possible: the page carries no
+ * inline styles or scripts, so `style-src`/`script-src` can omit `'unsafe-inline'` and rely on
+ * `'self'` + the user's external origins. Deduplicated by hash so identical snippets share one file.
+ */
+async function externalizeInline(
+  html: string,
+  outAbs: string,
+  base: string,
+  files: Map<string, string>,
+): Promise<string> {
+  const assetsDir = path.join(outAbs, 'assets');
+  const emit = async (content: string, kind: 'css' | 'js'): Promise<string> => {
+    const hash = createHash('sha256').update(content).digest('hex').slice(0, 16);
+    const name = `pd-${hash}.${kind}`;
+    if (!files.has(hash)) {
+      await mkdir(assetsDir, { recursive: true });
+      await writeFile(path.join(assetsDir, name), content, 'utf8');
+      files.set(hash, name);
+    }
+    return `${base}assets/${name}`;
+  };
+
+  // Inline <style>…</style> (skip the already-linked perfdocs.css, which has no inline body).
+  let out = html;
+  const styleRe = /<style>([\s\S]*?)<\/style>/gi;
+  for (const m of [...out.matchAll(styleRe)]) {
+    const body = m[1] ?? '';
+    if (!body.trim()) continue;
+    const href = await emit(body, 'css');
+    out = out.replace(m[0], `<link rel="stylesheet" href="${href}">`);
+  }
+
+  // Inline <script…>…</script> that have no src=. Preserve their attributes (e.g. defer), drop body.
+  const scriptRe = /<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi;
+  for (const m of [...out.matchAll(scriptRe)]) {
+    const attrs = m[1] ?? '';
+    const body = m[2] ?? '';
+    if (/\bsrc\s*=/.test(attrs) || !body.trim()) continue; // external or empty → leave
+    const typeMatch = /type\s*=\s*["']([^"']+)["']/i.exec(attrs);
+    const isModule = typeMatch?.[1] === 'module';
+    const href = await emit(body, 'js');
+    const keepAttrs = attrs.replace(/\s*type\s*=\s*["']module["']/i, '');
+    out = out.replace(
+      m[0],
+      `<script${keepAttrs} src="${href}"${isModule ? ' type="module"' : ''}></script>`,
+    );
+  }
+  return out;
 }
 
 async function writePage(

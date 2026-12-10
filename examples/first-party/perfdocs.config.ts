@@ -20,7 +20,9 @@ export default defineConfig({
   theme: { layout: 'docs' },
   build: {
     inlineAssets: false,
-    csp: "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://plausible.io; img-src 'self' data:; connect-src 'self'",
+    // Strict CSP with NO 'unsafe-inline': every inline <style>/<script> is extracted to a hashed
+    // file under assets/ at write time, so styles/scripts resolve from 'self' (+ plausible.io).
+    csp: "default-src 'self'; style-src 'self'; script-src 'self' https://plausible.io; connect-src 'self'; img-src 'self' data:; font-src 'self'",
   },
   plugins: [
     mdx(),

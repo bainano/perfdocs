@@ -48,6 +48,30 @@ importers:
         specifier: workspace:*
         version: link:../../packages/theme-default
 
+  examples/blog:
+    dependencies:
+      '@perfdocs/cli':
+        specifier: workspace:*
+        version: link:../../packages/cli
+      '@perfdocs/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@perfdocs/plugin-mdx':
+        specifier: workspace:*
+        version: link:../../packages/plugin-mdx
+      '@perfdocs/plugin-rss':
+        specifier: workspace:*
+        version: link:../../packages/plugin-rss
+      '@perfdocs/plugin-search':
+        specifier: workspace:*
+        version: link:../../packages/plugin-search
+      '@perfdocs/plugin-seo':
+        specifier: workspace:*
+        version: link:../../packages/plugin-seo
+      '@perfdocs/theme-default':
+        specifier: workspace:*
+        version: link:../../packages/theme-default
+
   examples/custom-theme:
     dependencies:
       '@perfdocs/cli':
