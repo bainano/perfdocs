@@ -82,13 +82,14 @@ packages/
   core/            # engine: config, markdown pipeline, hooks, build orchestration
   types/           # dependency-free public contracts (split from core, Stage 2)
   theme-default/   # swappable, token-driven default theme (an ordinary ThemeModule)
+  theme-minimal/   # a second, packaged theme — proves themes are publishable shards (Stage 3)
   plugin-mdx/      # unified/remark/rehype content pipeline, delivered as a plugin
   cli/             # dev / build / preview commands, live-reload server
-  plugin-*/        # (Stage 3+) more first-party plugins
+  plugin-*/        # (Stage 4+) more first-party plugins
 examples/
-  basic/           # tokens + user-CSS + plugins; i18n scaffold; the extension story in one site
-  custom-theme/    # a whole theme replaced via config (no core edits)
-  plugin-authoring/ # every hook exercised; emits a sitemap via build:end
+  basic/           # tokens + user-CSS + plugins; i18n scaffold; typed frontmatter; draft skip
+  custom-theme/    # consumes @perfdocs/theme-minimal via config (no core edits)
+  plugin-authoring/ # every hook exercised, incl. theme slots + build:end sitemap emission
 docs/
   adr/             # Architecture Decision Records (the "why") — 0001…0009
   architecture.md  # the map of the system

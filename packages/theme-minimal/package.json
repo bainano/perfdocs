@@ -1,0 +1,25 @@
+{
+  "name": "@perfdocs/theme-minimal",
+  "version": "0.0.0",
+  "type": "module",
+  "description": "A real, publishable PerfDocs theme (editorial, single-column, no rails) — proof that themes are ordinary swappable packages, not privileged internals.",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@perfdocs/types": "workspace:*"
+  }
+}

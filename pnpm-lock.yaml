@@ -56,6 +56,9 @@ importers:
       '@perfdocs/theme-default':
         specifier: workspace:*
         version: link:../../packages/theme-default
+      '@perfdocs/theme-minimal':
+        specifier: workspace:*
+        version: link:../../packages/theme-minimal
 
   examples/plugin-authoring:
     dependencies:
@@ -138,6 +141,12 @@ importers:
       '@perfdocs/core':
         specifier: workspace:*
         version: link:../core
+
+  packages/theme-minimal:
+    dependencies:
+      '@perfdocs/types':
+        specifier: workspace:*
+        version: link:../types
 
   packages/types: {}
 
