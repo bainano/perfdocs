@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "composite": true,
+    "rootDir": ".",
+    "outDir": "dist",
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["bin.ts", "src"],
+  "exclude": ["test"],
+  "references": [
+    { "path": "../types/tsconfig.build.json" },
+    { "path": "../core/tsconfig.build.json" },
+    { "path": "../theme-default/tsconfig.build.json" }
+  ]
+}

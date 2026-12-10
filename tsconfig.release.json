@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "files": [],
+  "references": [
+    { "path": "packages/types/tsconfig.build.json" },
+    { "path": "packages/core/tsconfig.build.json" },
+    { "path": "packages/theme-default/tsconfig.build.json" },
+    { "path": "packages/theme-minimal/tsconfig.build.json" },
+    { "path": "packages/plugin-mdx/tsconfig.build.json" },
+    { "path": "packages/plugin-seo/tsconfig.build.json" },
+    { "path": "packages/plugin-rss/tsconfig.build.json" },
+    { "path": "packages/plugin-search/tsconfig.build.json" },
+    { "path": "packages/plugin-tabs/tsconfig.build.json" },
+    { "path": "packages/plugin-analytics/tsconfig.build.json" },
+    { "path": "packages/cli/tsconfig.build.json" }
+  ]
+}

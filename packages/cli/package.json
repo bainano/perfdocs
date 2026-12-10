@@ -12,8 +12,19 @@
     "src",
     "dist"
   ],
+  "publishConfig": {
+    "bin": {
+      "perfdocs": "./dist/bin.js"
+    },
+    "exports": {
+      ".": {
+        "types": "./dist/bin.d.ts",
+        "default": "./dist/bin.js"
+      }
+    }
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -b tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
