@@ -5,7 +5,7 @@
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import type { Socket } from 'node:net';
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, statSync, readFileSync } from 'node:fs';
 import { watch } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -16,7 +16,7 @@ import type { Plugin } from '@perfdocs/core';
 import theme from '@perfdocs/theme-default';
 import { runInit } from './src/init.ts';
 
-const VERSION = '0.4.0';
+const VERSION = readPkgVersion();
 
 const argv = process.argv.slice(2);
 const cmd = argv[0] ?? 'help';
@@ -390,6 +390,18 @@ function contentType(f: string): string {
     '.woff2': 'font/woff2',
   };
   return map[ext] ?? 'application/octet-stream';
+}
+
+/** Read the package version from the nearest package.json (works in dev `bin.ts` and built `dist/bin.js`). */
+function readPkgVersion(): string {
+  for (const rel of ['../package.json', './package.json']) {
+    try {
+      return JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8')).version ?? '0.0.0';
+    } catch {
+      /* try next candidate */
+    }
+  }
+  return '0.0.0';
 }
 
 function printHelp() {
