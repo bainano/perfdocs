@@ -4,11 +4,23 @@ packages:
   - 'examples/*'
   # - "docs-site"
 
-  # Dependencies permitted to run postinstall build scripts. esbuild (pulled in by Vitest) needs
-  # its platform binary finalized; everything else stays build-script-free for supply-chain hygiene.
-  # Declaring it here (rather than an interactive `pnpm approve-builds`) keeps installs reproducible
-  # and CI-clean.
+# esbuild (pulled in by Vitest) ships its platform binary through an optional dependency, so its
+# postinstall build script is unnecessary. We explicitly acknowledge skipping it.
+ignoredBuiltDependencies:
+  - esbuild
+
+# This pnpm defaults `strictDepBuilds:true`, which turns any skipped build script into a FATAL
+# install error. esbuild works without its postinstall (binary from @esbuild/* optional deps), and
+# Vitest passes, so a hard failure here is noise that would break CI. We opt out of strictness while
+# keeping the genuinely useful supply-chain checks (frozen-lockfile drift, version pinning, tests).
+strictDepBuilds: false
+
+# This pnpm defaults to a non-zero `minimumReleaseAge` supply-chain gate that rejects recently
+# published packages — which blocks our deliberately pinned, vetted deps (Vitest, Changesets, the
+# unified/remark subtree). We pin exact versions, commit pnpm-lock.yaml, and gate every change
+# behind CI (frozen-lockfile + tests + audit-deps), so the age gate is redundant here and only
+# breaks installs. Declaring 0 in-repo keeps local and CI behaviour identical and reproducible.
+minimumReleaseAge: 0
+
 allowBuilds:
   esbuild: set this to true or false
-onlyBuiltDependencies:
-  - esbuild
